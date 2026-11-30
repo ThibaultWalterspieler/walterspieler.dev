@@ -7,6 +7,7 @@ import CodeBlockSection from "@/components/blocks/code-block";
 import EditorNoteBlock from "@/components/blocks/editor-note-block";
 import ExperiencesBlock from "@/components/blocks/experiences-block";
 import SocialsBlock from "@/components/blocks/social-block";
+import SourcesBlock from "@/components/blocks/sources-block";
 import PageLink from "@/components/common/page-link";
 import { Button } from "@/components/ui/button";
 import ScriptCopyBtn from "@/components/ui/script-copy-btn";
@@ -107,6 +108,14 @@ const Content: FC<Props> = (props) => {
                 date={content.date}
                 key={content.id}
                 kind={content.kind}
+              />
+            );
+          case "Sources":
+            return (
+              <SourcesBlock
+                heading={content.heading}
+                key={content.id}
+                sources={content.sources}
               />
             );
           case "TweetCard":

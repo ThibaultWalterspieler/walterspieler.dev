@@ -18,6 +18,7 @@ import * as migration_20261123_212222_media_on_r2 from './20261123_212222_media_
 import * as migration_20261124_101039_editor_note_block from './20261124_101039_editor_note_block';
 import * as migration_20261124_101140_code_block_fields from './20261124_101140_code_block_fields';
 import * as migration_20261124_101245_chart_block from './20261124_101245_chart_block';
+import * as migration_20261130_164024_sources_block from './20261130_164024_sources_block';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20261124_101245_chart_block.up,
     down: migration_20261124_101245_chart_block.down,
-    name: '20261124_101245_chart_block'
+    name: '20261124_101245_chart_block',
+  },
+  {
+    up: migration_20261130_164024_sources_block.up,
+    down: migration_20261130_164024_sources_block.down,
+    name: '20261130_164024_sources_block'
   },
 ];
