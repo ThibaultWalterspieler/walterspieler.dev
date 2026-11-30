@@ -105,7 +105,14 @@ const SerializeLexical = async ({ nodes }: Props) => {
             );
           }
           if (node.format & IS_CODE) {
-            text = <code key={index}>{text}</code>;
+            text = (
+              <code
+                className="bg-surface border-border rounded border px-1 py-0.5 font-mono text-[0.875em]"
+                key={index}
+              >
+                {text}
+              </code>
+            );
           }
           if (node.format & IS_SUBSCRIPT) {
             text = <sub key={index}>{text}</sub>;

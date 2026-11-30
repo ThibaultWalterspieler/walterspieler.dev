@@ -34,6 +34,18 @@ describe("highlightCode", () => {
     expect(text(lines!)).toEqual(["// root", '{ "root": true }']);
   });
 
+  it("highlights HTML and keeps its markup as text", async () => {
+    const lines = await highlightCode(
+      '<p class="note">Hi <b>there</b></p>',
+      "html",
+    );
+
+    expect(text(lines!)).toEqual(['<p class="note">Hi <b>there</b></p>']);
+    expect(new Set(lines![0].map((token) => token.color)).size).toBeGreaterThan(
+      1,
+    );
+  });
+
   it("returns nothing for a language it doesn't offer, so the block shows plain text", async () => {
     expect(await highlightCode("x", "cobol")).toBeNull();
   });
