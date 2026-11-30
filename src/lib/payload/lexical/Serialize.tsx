@@ -167,15 +167,29 @@ const SerializeLexical = async ({ nodes }: Props) => {
             >;
             const Tag = node?.tag as Heading;
 
+            // A heading gets more room above it than the 24px between
+            // paragraphs, so it reads with the text it introduces.
             switch (Tag) {
               case "h1":
                 return <H1 key={index}>{serializedChildren}</H1>;
               case "h2":
-                return <H2 key={index}>{serializedChildren}</H2>;
+                return (
+                  <H2 className="not-first:mt-10" key={index}>
+                    {serializedChildren}
+                  </H2>
+                );
               case "h3":
-                return <H3 key={index}>{serializedChildren}</H3>;
+                return (
+                  <H3 className="not-first:mt-8" key={index}>
+                    {serializedChildren}
+                  </H3>
+                );
               case "h4":
-                return <H4 key={index}>{serializedChildren}</H4>;
+                return (
+                  <H4 className="not-first:mt-6" key={index}>
+                    {serializedChildren}
+                  </H4>
+                );
               default:
                 break;
             }
@@ -232,13 +246,19 @@ const SerializeLexical = async ({ nodes }: Props) => {
               (_node as SerializedElementNode).children,
             );
 
+            // The margin sits outside the Table's scroll container, where it
+            // can merge with the next heading's, as a paragraph's does.
             return (
-              <Table className="my-6" key={index}>
-                {head.length > 0 && (
-                  <TableHeader>{SerializeLexical({ nodes: head })}</TableHeader>
-                )}
-                <TableBody>{SerializeLexical({ nodes: body })}</TableBody>
-              </Table>
+              <div className="my-6" key={index}>
+                <Table>
+                  {head.length > 0 && (
+                    <TableHeader>
+                      {SerializeLexical({ nodes: head })}
+                    </TableHeader>
+                  )}
+                  <TableBody>{SerializeLexical({ nodes: body })}</TableBody>
+                </Table>
+              </div>
             );
           }
           case "tablerow": {

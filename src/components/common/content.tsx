@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, Fragment } from "react";
 
 import clsx from "clsx";
 
@@ -27,12 +27,14 @@ const Content: FC<Props> = (props) => {
       {content?.map((content) => {
         switch (content.blockType) {
           case "Paragraph":
+            // No wrapper: consecutive Paragraph blocks read as one flow, so a
+            // heading or paragraph opening a block keeps its top margin.
             return (
-              <div key={content?.id}>
+              <Fragment key={content?.id}>
                 {content?.paragraph?.root?.children && (
                   <SerializeLexical nodes={content.paragraph.root.children} />
                 )}
-              </div>
+              </Fragment>
             );
           case "Experience":
             return (
