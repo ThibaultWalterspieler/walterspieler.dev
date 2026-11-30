@@ -1,0 +1,130 @@
+{
+  "dir": "small",
+  "date": "2026-11-23T16:15:44.281Z",
+  "results": [
+    {
+      "task": "format",
+      "tool": "Prettier",
+      "cmd": "node_modules/.bin/prettier --write \"src/**/*.{ts,tsx}\"",
+      "slow": true,
+      "runs": 10,
+      "median": 0.7198011875,
+      "mean": 0.7250320207,
+      "sd": 0.02139990784247553,
+      "min": 0.694515291,
+      "max": 0.76266375,
+      "peakMB": 173.5625,
+      "exits": [
+        0
+      ]
+    },
+    {
+      "task": "format",
+      "tool": "Prettier (experimental CLI)",
+      "cmd": "node_modules/.bin/prettier --experimental-cli --write \"src/**/*.{ts,tsx}\"",
+      "slow": true,
+      "runs": 10,
+      "median": 0.33186170849999996,
+      "mean": 0.33939295019999993,
+      "sd": 0.018111168202080363,
+      "min": 0.317388917,
+      "max": 0.370384459,
+      "peakMB": 319.640625,
+      "exits": [
+        0
+      ]
+    },
+    {
+      "task": "format",
+      "tool": "Biome",
+      "cmd": "node_modules/.bin/biome format --write src",
+      "runs": 10,
+      "median": 0.069915479,
+      "mean": 0.07009878309999999,
+      "sd": 0.0008744164884431296,
+      "min": 0.068787916,
+      "max": 0.072272416,
+      "peakMB": 41.390625,
+      "exits": [
+        1
+      ]
+    },
+    {
+      "task": "format",
+      "tool": "Oxfmt",
+      "cmd": "node_modules/.bin/oxfmt --write src",
+      "runs": 10,
+      "median": 0.1193053335,
+      "mean": 0.12091689180000001,
+      "sd": 0.00532224942274435,
+      "min": 0.115673459,
+      "max": 0.13463825,
+      "peakMB": 62.203125,
+      "exits": [
+        0
+      ]
+    },
+    {
+      "task": "lint",
+      "tool": "ESLint",
+      "cmd": "node_modules/.bin/eslint src",
+      "slow": true,
+      "runs": 10,
+      "median": 0.8819286669999999,
+      "mean": 0.8943912292,
+      "sd": 0.04484204434479504,
+      "min": 0.831240292,
+      "max": 0.989717375,
+      "peakMB": 259.640625,
+      "exits": [
+        1
+      ]
+    },
+    {
+      "task": "lint",
+      "tool": "ESLint (--concurrency=auto)",
+      "cmd": "node_modules/.bin/eslint --concurrency=auto src",
+      "slow": true,
+      "runs": 10,
+      "median": 0.9569591665,
+      "mean": 0.9724057706,
+      "sd": 0.04536132339612511,
+      "min": 0.927749833,
+      "max": 1.056404125,
+      "peakMB": 803.25,
+      "exits": [
+        1
+      ]
+    },
+    {
+      "task": "lint",
+      "tool": "Biome",
+      "cmd": "node_modules/.bin/biome lint src",
+      "runs": 10,
+      "median": 0.08067147899999999,
+      "mean": 0.0797138416,
+      "sd": 0.005838707058475593,
+      "min": 0.072520958,
+      "max": 0.088513667,
+      "peakMB": 47.765625,
+      "exits": [
+        1
+      ]
+    },
+    {
+      "task": "lint",
+      "tool": "Oxlint",
+      "cmd": "node_modules/.bin/oxlint src",
+      "runs": 10,
+      "median": 0.0611538545,
+      "mean": 0.0607203669,
+      "sd": 0.0027289604011239417,
+      "min": 0.0569995,
+      "max": 0.063968667,
+      "peakMB": 63.3125,
+      "exits": [
+        1
+      ]
+    }
+  ]
+}

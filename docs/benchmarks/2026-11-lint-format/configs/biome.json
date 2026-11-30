@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": false },
+  "files": { "includes": ["src/**"], "maxSize": 10485760 },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 80 },
+  "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "assist": { "enabled": false }
+}
