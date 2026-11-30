@@ -37,7 +37,9 @@ const ChartBlock: FC<Props> = ({ kind, title, data, source }) => {
         {title}
       </figcaption>
       <ChartOnView data={parsed.data} kind={kind} />
-      <p className="text-muted mt-3 text-xs">Source: {source}</p>
+      <p className="text-muted mt-3 text-xs wrap-break-word">
+        Source: {source}
+      </p>
       <details className="text-muted mt-2 text-xs">
         <summary className="hover:text-heading cursor-pointer">
           Show the data
