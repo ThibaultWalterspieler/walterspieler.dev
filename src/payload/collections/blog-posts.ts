@@ -5,6 +5,7 @@ import { ImageBlock } from "@/payload/blocks/Image";
 import { ParagraphBlock } from "@/payload/blocks/Paragraph";
 import { QuoteBlock } from "@/payload/blocks/Quote";
 import { ScriptCopyBtnBlock } from "@/payload/blocks/ScriptCopyBtn";
+import { SourcesBlock } from "@/payload/blocks/Sources";
 import { TweetCardBlock } from "@/payload/blocks/TweetCard";
 import {
   revalidateCmsAfterChange,
@@ -66,6 +67,7 @@ export const BlogPosts: CollectionConfig = {
         TweetCardBlock,
         EditorNoteBlock,
         ChartBlock,
+        SourcesBlock,
       ],
       localized: true,
     },

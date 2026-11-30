@@ -108,6 +108,7 @@ One section per feature area. Each answers the same four questions: what exists,
 - **TweetCard**: an embedded tweet.
 - **Chart** (blog posts only): a titled line or bar chart (shadcn/ui chart on Recharts) with "Source: …" under it and a "Show the data" table. The chart mounts, and draws in over 800ms, the first time a third of it is on screen; Recharts' code is only fetched on posts with a chart. Hovering shows each series' value; two or more series get a legend. The admin refuses data that doesn't parse (`parseChartData`), naming the row and column.
 - **Editor's note** (blog posts only): an aside labelled "Update · <date>" (accent border) or "Correction · <date>" (red border) above its rich text. The newest Update sets the post's Updated date; corrections don't.
+- **Sources** (blog posts only): a section headed "Sources" (renamable) listing links, each opening in a new tab, followed by "· <publisher>, <date>" when either is set. The admin refuses a URL that doesn't start with http:// or https:// (`validateSourceUrl`), naming the field.
 
 **How to get to it**: any page or post that uses the block. `/ui/script-copy-btn` and `/ui/tweet-card` render the last two with fixed data.
 

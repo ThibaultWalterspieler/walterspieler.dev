@@ -1704,6 +1704,25 @@ export interface BlogPost {
             blockName?: string | null;
             blockType: 'Chart';
           }
+        | {
+            heading: string;
+            sources: {
+              title: string;
+              url: string;
+              /**
+               * Who published it, e.g. "Oxc blog".
+               */
+              publisher?: string | null;
+              /**
+               * When it was published.
+               */
+              date?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'Sources';
+          }
       )[]
     | null;
   relatedExperiencePosts?: (number | ExperiencePost)[] | null;
@@ -2020,6 +2039,22 @@ export interface BlogPostsSelect<T extends boolean = true> {
               title?: T;
               data?: T;
               source?: T;
+              id?: T;
+              blockName?: T;
+            };
+        Sources?:
+          | T
+          | {
+              heading?: T;
+              sources?:
+                | T
+                | {
+                    title?: T;
+                    url?: T;
+                    publisher?: T;
+                    date?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
