@@ -30,10 +30,12 @@ const DEPARTURE_SETTLES_AFTER_MS = 10_000;
 
 const SWEEP_EVERY_MS = STALE_AFTER_MS / 2;
 
+const countMessage = (count: number) => JSON.stringify({ count });
+
 /**
  * The live visitor count of one site (GLOSSARY.md): the browsers that hold a
- * WebSocket to this object right now. One object per origin host, so a
- * preview deployment never counts towards production.
+ * WebSocket to this object right now. One object per origin, so a preview
+ * deployment never counts towards production.
  */
 export class LiveVisitors extends DurableObject<Env> {
   private broadcastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -67,7 +69,7 @@ export class LiveVisitors extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server, [tag]);
     server.serializeAttachment({ connectedAt: Date.now() });
 
-    server.send(this.countMessage());
+    server.send(countMessage(this.liveSockets().length));
     this.broadcastWithin(ARRIVAL_SETTLES_AFTER_MS);
 
     if ((await this.ctx.storage.getAlarm()) === null) {
@@ -83,7 +85,10 @@ export class LiveVisitors extends DurableObject<Env> {
     this.broadcastWithin(DEPARTURE_SETTLES_AFTER_MS);
   }
 
-  webSocketClose() {
+  // Answers the browser's Close frame: until then the socket stays listed
+  // and counts towards the caps.
+  webSocketClose(socket: WebSocket) {
+    socket.close();
     this.broadcastWithin(DEPARTURE_SETTLES_AFTER_MS);
   }
 
@@ -91,8 +96,8 @@ export class LiveVisitors extends DurableObject<Env> {
     this.broadcastWithin(DEPARTURE_SETTLES_AFTER_MS);
   }
 
-  // Also repeats the count to everyone: a broadcast timer does not survive
-  // the object being evicted, and this puts a missed one right within 30s.
+  // Also tells the count to everyone: a connection that went silent, or that
+  // this closes, leaves without an event of its own.
   async alarm() {
     const now = Date.now();
 
@@ -131,16 +136,12 @@ export class LiveVisitors extends DurableObject<Env> {
       );
   }
 
-  private countMessage() {
-    return JSON.stringify({ count: this.liveSockets().length });
-  }
-
   private broadcast() {
     clearTimeout(this.broadcastTimer);
     this.broadcastDueAt = Infinity;
 
     const live = this.liveSockets();
-    const message = JSON.stringify({ count: live.length });
+    const message = countMessage(live.length);
 
     live.forEach((socket) => socket.send(message));
 
@@ -170,6 +171,6 @@ export default {
       return new Response("Origin not allowed", { status: 403 });
     }
 
-    return env.LIVE_VISITORS.getByName(new URL(origin).host).fetch(request);
+    return env.LIVE_VISITORS.getByName(origin).fetch(request);
   },
 } satisfies ExportedHandler<Env>;

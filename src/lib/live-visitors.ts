@@ -1,8 +1,7 @@
-/** Where browsers reach the presence Worker (workers/live-visitors), or null when the site shows no count. */
+/** null when the site shows no count: the presence Worker (workers/live-visitors) is optional. */
 export const LIVE_VISITORS_URL =
   process.env.NEXT_PUBLIC_LIVE_VISITORS_URL || null;
 
-/** The count in a message the presence Worker pushes: `{"count":3}`. */
 export const parseLiveVisitorMessage = (message: unknown): number | null => {
   if (typeof message !== "string") return null;
 
@@ -21,6 +20,5 @@ export const parseLiveVisitorMessage = (message: unknown): number | null => {
 export const liveVisitorLabel = (count: number): string =>
   count <= 1 ? "Just you" : `${count} visitors`;
 
-/** How long to wait before reconnecting, after `failures` failed attempts in a row. */
 export const reconnectDelayMs = (failures: number): number =>
   Math.min(1000 * 2 ** failures, 30_000);

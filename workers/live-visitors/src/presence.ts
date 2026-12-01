@@ -36,13 +36,11 @@ export const addressKey = (address: string): string => {
   const [head, tail = ""] = address.toLowerCase().split("::");
   const headGroups = head ? head.split(":") : [];
   const tailGroups = tail ? tail.split(":") : [];
-  const groups = address.includes("::")
-    ? [
-        ...headGroups,
-        ...Array<string>(8 - headGroups.length - tailGroups.length).fill("0"),
-        ...tailGroups,
-      ]
-    : headGroups;
+  const groups = [
+    ...headGroups,
+    ...Array<string>(8 - headGroups.length - tailGroups.length).fill("0"),
+    ...tailGroups,
+  ];
 
   return groups
     .slice(0, 4)

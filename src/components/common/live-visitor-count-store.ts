@@ -25,12 +25,12 @@ const PING_EVERY_MS = 20_000;
 // leaves it "open" for minutes: an unanswered ping is how we find out.
 const PONG_DUE_WITHIN_MS = 10_000;
 
+type ChannelMessage = "hello" | number | null;
+
 let count: number | null = null;
 const listeners = new Set<() => void>();
 
-let channel: BroadcastChannel | undefined;
 let leave: AbortController | undefined;
-let isWatchingPage = false;
 
 const setCount = (next: number | null) => {
   if (next === count) return;
@@ -39,81 +39,71 @@ const setCount = (next: number | null) => {
   listeners.forEach((listener) => listener());
 };
 
-// Resolves when `signal` aborts: the Web Lock is held for as long as this runs.
-const holdConnection = (url: string, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    let socket: WebSocket | undefined;
-    let pingTimer: ReturnType<typeof setInterval> | undefined;
-    let pongTimer: ReturnType<typeof setTimeout> | undefined;
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
-    let failures = 0;
+// Keeps a socket to the presence Worker open, reconnecting when it drops,
+// until the returned function is called.
+const keepSocketOpen = (
+  url: string,
+  onCount: (count: number | null) => void,
+) => {
+  let socket: WebSocket | undefined;
+  // One wait at a time: the next ping, its pong, or the next attempt.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let failures = 0;
 
-    const publish = (next: number | null) => {
-      setCount(next);
-      channel?.postMessage(next);
+  const close = () => {
+    clearTimeout(timer);
+
+    if (!socket) return;
+
+    const closing = socket;
+
+    closing.onclose = null;
+    closing.onmessage = null;
+
+    // Closing a socket that is still connecting logs a console warning.
+    if (closing.readyState === WebSocket.CONNECTING) {
+      closing.onopen = () => closing.close();
+    } else {
+      closing.close();
+    }
+  };
+
+  const reconnect = () => {
+    close();
+    onCount(null);
+    timer = setTimeout(connect, reconnectDelayMs(failures++));
+  };
+
+  const ping = () => {
+    socket?.send("ping");
+    timer = setTimeout(reconnect, PONG_DUE_WITHIN_MS);
+  };
+
+  const pingLater = () => {
+    clearTimeout(timer);
+    timer = setTimeout(ping, PING_EVERY_MS);
+  };
+
+  const connect = () => {
+    socket = new WebSocket(url);
+
+    socket.onopen = () => {
+      failures = 0;
+      pingLater();
     };
 
-    const answerHello = ({ data }: MessageEvent) => {
-      if (data === "hello") channel?.postMessage(count);
+    socket.onmessage = ({ data }) => {
+      if (data === "pong") pingLater();
+      else onCount(parseLiveVisitorMessage(data));
     };
 
-    const disconnect = () => {
-      clearInterval(pingTimer);
-      clearTimeout(pongTimer);
-      pongTimer = undefined;
+    socket.onclose = reconnect;
+  };
 
-      if (!socket) return;
+  connect();
 
-      socket.onclose = null;
-      socket.onmessage = null;
-      socket.close();
-    };
-
-    const reconnect = () => {
-      disconnect();
-      publish(null);
-      retryTimer = setTimeout(connect, reconnectDelayMs(failures++));
-    };
-
-    const connect = () => {
-      socket = new WebSocket(url);
-
-      socket.onopen = () => {
-        failures = 0;
-        pingTimer = setInterval(() => {
-          socket?.send("ping");
-          pongTimer ??= setTimeout(reconnect, PONG_DUE_WITHIN_MS);
-        }, PING_EVERY_MS);
-      };
-
-      socket.onmessage = (event) => {
-        if (event.data !== "pong") {
-          publish(parseLiveVisitorMessage(event.data));
-
-          return;
-        }
-
-        clearTimeout(pongTimer);
-        pongTimer = undefined;
-      };
-
-      socket.onclose = reconnect;
-    };
-
-    signal.addEventListener(
-      "abort",
-      () => {
-        clearTimeout(retryTimer);
-        disconnect();
-        channel?.removeEventListener("message", answerHello);
-        resolve();
-      },
-      { once: true },
-    );
-
-    channel?.addEventListener("message", answerHello);
-    connect();
-  });
+  return close;
+};
 
 const join = (url: string) => {
   if (leave) return;
@@ -121,25 +111,51 @@ const join = (url: string) => {
   leave = new AbortController();
   const { signal } = leave;
 
-  if (!channel) {
-    channel = new BroadcastChannel(LOCK_NAME);
-    channel.onmessage = ({ data }) => {
-      if (data !== "hello") setCount(typeof data === "number" ? data : null);
-    };
-  }
+  // Open only while this tab is in: a hidden tab must not go on receiving
+  // counts it would show, minutes old, on its return.
+  const channel = new BroadcastChannel(LOCK_NAME);
+  let isHoldingConnection = false;
 
-  // The tab holding the connection answers with the count it has.
-  channel.postMessage("hello");
+  channel.onmessage = ({ data }: MessageEvent<ChannelMessage>) => {
+    if (data !== "hello") setCount(typeof data === "number" ? data : null);
+    else if (isHoldingConnection) channel.postMessage(count);
+  };
+
+  signal.addEventListener("abort", () => channel.close(), { once: true });
+
+  // Resolves when this tab leaves: the Web Lock is held for as long.
+  const holdConnection = () =>
+    new Promise<void>((resolve) => {
+      if (signal.aborted) return resolve();
+
+      isHoldingConnection = true;
+
+      const close = keepSocketOpen(url, (next) => {
+        setCount(next);
+        channel.postMessage(next);
+      });
+
+      signal.addEventListener(
+        "abort",
+        () => {
+          close();
+          resolve();
+        },
+        { once: true },
+      );
+    });
+
+  channel.postMessage("hello" satisfies ChannelMessage);
 
   // Without Web Locks (an insecure context) each tab connects on its own.
   if (!navigator.locks) {
-    void holdConnection(url, signal);
+    void holdConnection();
 
     return;
   }
 
   navigator.locks
-    .request(LOCK_NAME, { signal }, () => holdConnection(url, signal))
+    .request(LOCK_NAME, { signal }, holdConnection)
     // Aborted while still queueing: this tab left before its turn.
     .catch(() => {});
 };
@@ -162,14 +178,12 @@ const syncPresence = () => {
 export const subscribeToLiveVisitorCount = (listener: () => void) => {
   listeners.add(listener);
 
-  if (!isWatchingPage) {
-    isWatchingPage = true;
-    document.addEventListener("visibilitychange", syncPresence);
-    // An open WebSocket keeps a page out of the back/forward cache, which
-    // does not always hide the page before storing it.
-    window.addEventListener("pagehide", leaveNow);
-    window.addEventListener("pageshow", syncPresence);
-  }
+  // Adding a listener that is already there does nothing.
+  document.addEventListener("visibilitychange", syncPresence);
+  // An open WebSocket keeps a page out of the back/forward cache, which
+  // does not always hide the page before storing it.
+  window.addEventListener("pagehide", leaveNow);
+  window.addEventListener("pageshow", syncPresence);
 
   syncPresence();
 
