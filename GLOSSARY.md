@@ -20,6 +20,10 @@ _Avoid_: blog entry, news item
 One engagement at a company: company name, logo, website, start and end dates, technologies used.
 _Avoid_: employment, gig
 
+**Technology**:
+One tool or language used during an experience, shown as a label on its card.
+_Avoid_: tag, skill, badge, stack
+
 **Experience post**:
 The write-up of one experience, served at `/experiences/<slug>`. Older URLs called these "works"; `/works` redirects here.
 _Avoid_: case study, portfolio item

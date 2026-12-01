@@ -2,7 +2,7 @@
 
 import { FC } from "react";
 
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, CodeXmlIcon } from "lucide-react";
 
 import PageLink from "@/components/common/page-link";
 import { A, H3 } from "@/components/common/typography";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { formatDateToMonthYear } from "@/lib/date";
 import { cn } from "@/lib/utils";
+
+import type { PreparedTechnology } from "@/components/experiences/prepare-technologies";
 
 type Props = {
   title: string;
@@ -23,10 +25,11 @@ type Props = {
   };
   relatedWorkPostSlug: string;
   buttonLabel: string;
-  tags: {
-    name: string;
-  }[];
+  technologies: PreparedTechnology[];
 };
+
+const technologyIconClassName =
+  "text-muted group-focus-within:text-accent group-hover:text-accent ease-fade size-[15px] shrink-0 transition-colors";
 
 const ExperienceCard: FC<Props> = (props) => {
   const {
@@ -37,7 +40,7 @@ const ExperienceCard: FC<Props> = (props) => {
     link,
     relatedWorkPostSlug,
     buttonLabel,
-    tags,
+    technologies,
   } = props;
 
   return (
@@ -103,19 +106,33 @@ const ExperienceCard: FC<Props> = (props) => {
         </div>
         <div className="text-foreground p-6 pt-0 text-sm leading-[1.5]">
           <p>{description}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {tags.map((tag, idx) => (
-              <div
-                className="relative inline-flex overflow-hidden rounded-full p-px"
-                key={idx}
-              >
-                <span className="paused group-focus-within:running group-hover:running absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#c2c2c2_0%,#505050_50%,#bebebe_100%)]" />
-                <span className="text-heading inline-flex h-full w-full items-center justify-center rounded-full px-3 py-1 text-xs font-medium backdrop-blur-3xl">
-                  {tag.name}
-                </span>
-              </div>
-            ))}
-          </div>
+          {technologies.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {technologies.map((technology, idx) => (
+                <li
+                  className="bg-surface-hover text-foreground group-focus-within:text-heading group-hover:text-heading ease-fade inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs transition-colors"
+                  key={idx}
+                >
+                  {technology.iconPath ? (
+                    <svg
+                      aria-hidden="true"
+                      className={technologyIconClassName}
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d={technology.iconPath} />
+                    </svg>
+                  ) : (
+                    <CodeXmlIcon
+                      aria-hidden="true"
+                      className={technologyIconClassName}
+                    />
+                  )}
+                  {technology.name}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="flex flex-col items-start justify-between gap-5 p-6 pt-0 md:flex-row">
           {relatedWorkPostSlug && (

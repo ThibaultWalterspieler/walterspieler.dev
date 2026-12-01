@@ -80,6 +80,7 @@ One section per feature area. Each answers the same four questions: what exists,
 
 - An experience post whose experience is not loaded is left out of the inner menu.
 - The card's duration reads "N years and " with a trailing "and" when the months are zero, and a double space before the months otherwise (`formatDateDiff`).
+- A technology shows its logo only when its name is in the map in `src/components/experiences/prepare-technologies.ts`; any other name gets a generic code icon, and blank names are skipped. Logos and names turn mint and bright on card hover. The seed has no blank or unknown technology: add one to an experience to see both.
 - `/works` and `/works/<slug>` redirect here.
 
 ## Fixed pages: 99Stud, Open source, Legal notice
