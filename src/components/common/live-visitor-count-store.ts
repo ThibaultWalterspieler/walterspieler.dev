@@ -6,8 +6,7 @@ const POLL_MS = 60_000;
 /*
   One poller for every mounted counter: the main menu's content is mounted
   twice (the desktop column and the mobile overlay, side-menu.tsx), and each
-  would otherwise ask on its own. It runs while a counter is mounted and the
-  tab is visible.
+  would otherwise ask on its own.
 */
 let count: number | null = null;
 let timer: ReturnType<typeof setInterval> | undefined;

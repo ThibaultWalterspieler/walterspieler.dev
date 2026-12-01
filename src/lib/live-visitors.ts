@@ -1,7 +1,3 @@
-/**
- * The live visitor count (GLOSSARY.md): distinct visitors who opened a page in
- * the last few minutes, read from PostHog by `/api/live-visitors`.
- */
 export const LIVE_VISITOR_WINDOW_MINUTES = 5;
 
 const toCount = (value: unknown): number | null =>
@@ -30,12 +26,9 @@ export const liveVisitorLabel = (count: number): string =>
 
 const POSTHOG_DEFAULT_ORIGIN = "https://us.posthog.com";
 
-/**
- * Where PostHog answers queries, from where the site sends its events
- * (`NEXT_PUBLIC_POSTHOG_HOST`): the ingestion hosts (`eu.i.posthog.com`)
- * refuse the query API, which lives one label up (`eu.posthog.com`).
- * Null when the host is not a URL we can query, such as a relative proxy path.
- */
+// PostHog's ingestion hosts (`eu.i.posthog.com`) refuse the query API, which
+// lives one label up (`eu.posthog.com`). A relative proxy path cannot be
+// queried.
 const postHogApiOrigin = (ingestionHost: string | undefined): string | null => {
   if (!ingestionHost) return POSTHOG_DEFAULT_ORIGIN;
   if (!URL.canParse(ingestionHost)) return null;
@@ -48,10 +41,6 @@ const postHogApiOrigin = (ingestionHost: string | undefined): string | null => {
 
 type PostHogQueryConfig = { url: string; key: string };
 
-/**
- * What the count needs from the environment, or null when any of it is
- * missing: the site then shows no count and asks for none.
- */
 export const postHogQueryConfig = (
   env: Record<string, string | undefined>,
 ): PostHogQueryConfig | null => {
