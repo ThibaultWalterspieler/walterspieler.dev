@@ -122,7 +122,7 @@ One section per feature area. Each answers the same four questions: what exists,
 - ScriptCopyBtn ignores its "Code language" and "Show multiple package options" fields.
 - A rich-text link to an internal document renders "Internal link coming soon".
 - A chart below the fold stays an empty box until scrolled to: scroll it a third into view before reading its SVG, and wait a second for the draw-in.
-- TweetCard fetches the tweet from X when the page renders and caches it for a day; offline, or for a deleted tweet, it shows a "not found" card.
+- TweetCard fetches the tweet from X when the page renders and caches it for a day; offline, for a deleted tweet or an invalid id, it shows a "not found" card and never fails the build. A failed fetch is kept for an hour, so the page tries again within the hour.
 
 ## SEO metadata, sitemap, robots
 
