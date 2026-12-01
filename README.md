@@ -260,10 +260,6 @@ The application is configured for deployment on various platforms:
 2. Build the application with `pnpm build`
 3. Start the application in production mode with `pnpm start`
 
-## License
-
-This project is licensed under the GNU General Public License. See the [LICENSE](./LICENSE.md) file for more details.
-
 ## Live visitor count
 
 The main menu shows how many visitors have the site open right now. Each browser holds one WebSocket to a small Cloudflare Worker, `workers/live-visitors/`, whose Durable Object counts the connections of a site and pushes the number to all of them when it changes. It is deployed apart from the site:
@@ -272,12 +268,16 @@ The main menu shows how many visitors have the site open right now. Each browser
 pnpm worker:deploy
 ```
 
-Wrangler asks you to log in to Cloudflare the first time. It prints the Worker's address; set `NEXT_PUBLIC_LIVE_VISITORS_URL` to it with `wss://` in place of `https://`, on Vercel and in `.env.local`, then redeploy the site.
+Wrangler asks you to log in to Cloudflare the first time. The Worker answers at `live.walterspieler.dev`, the custom domain under `routes` in `workers/live-visitors/wrangler.jsonc`; set `NEXT_PUBLIC_LIVE_VISITORS_URL` to `wss://live.walterspieler.dev` on Vercel, for Production and Preview, then redeploy the site. Leave it out of `.env.local`: the deployed Worker refuses a localhost origin.
 
-The Worker only accepts browsers of the origins listed under `ALLOWED_ORIGINS` in `workers/live-visitors/wrangler.jsonc`, and keeps one count per origin host, so previews never count towards production. To run it locally, allowing your dev server's origin:
+The Worker only accepts browsers of the origins listed under `ALLOWED_ORIGINS` in `workers/live-visitors/wrangler.jsonc`, and keeps one count per origin, so previews never count towards production. To run it locally, allowing your dev server's origin:
 
 ```bash
 pnpm worker:dev --port 8799 --var "ALLOWED_ORIGINS:http://localhost:2499"
 ```
 
 with `NEXT_PUBLIC_LIVE_VISITORS_URL=ws://localhost:8799` in `.env.local`.
+
+## License
+
+This project is licensed under the GNU General Public License. See the [LICENSE](./LICENSE.md) file for more details.

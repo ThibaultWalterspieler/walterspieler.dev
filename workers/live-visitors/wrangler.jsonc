@@ -3,6 +3,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  "routes": [{ "pattern": "live.walterspieler.dev", "custom_domain": true }],
   "vars": {
     // Production, and this project's Vercel preview deployments.
     "ALLOWED_ORIGINS": "https://walterspieler.dev,https://www.walterspieler.dev,https://*-walterspieler-dev.vercel.app",
