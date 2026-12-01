@@ -8,6 +8,7 @@ One section per feature area. Each answers the same four questions: what exists,
 
 - The main menu, left: the site owner's name and role (from the **Me** global), then one card per **menu item** of the **Main menu** global, each with the icon of its type (home, blog, experiences, contact, 99Stud; the lab and other types have no icon).
 - The "Other" button at the bottom: a dropdown with "Thibault Walterspieler - <year>", "Legal Notice" and "Open source".
+- Beside "Other", the **live visitor count**: a dot and "Just you" or "N visitors" (the last 5 minutes, per PostHog). The browser asks `/api/live-visitors` on load, then every minute while the tab is visible. Only rendered when `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` are set; empty when PostHog can't be read.
 - On blog and experience routes, the **inner menu**: a second column listing the section's posts.
 - From `lg` up, both menus are pinned to the viewport (`position: fixed`): they stay put while the page scrolls, including the overscroll bounce at the top and bottom on macOS and iOS.
 - Below `lg`, both menus collapse: one button (top right, `aria-label` "Open menu" / "Close menu") opens and closes the main menu as an overlay; a back arrow (top left) reopens the inner menu. Picking a post slides the inner menu away.
@@ -20,6 +21,7 @@ One section per feature area. Each answers the same four questions: what exists,
 - Click each menu card; the card of the current section turns active (`/blog/<slug>` keeps "Blog" active).
 - Open "Other", follow both links.
 - Resize to the mobile preset, open and close the overlay menu.
+- Live visitor count: point `NEXT_PUBLIC_POSTHOG_HOST` at a local stand-in for PostHog's query API (any server answering `POST /api/projects/<id>/query/` with `{"results": [[3]]}`), set the two `POSTHOG_*` variables to any value, reload: "3 visitors". Answer `[[1]]`: "Just you". Answer a 500: the slot is empty. Unset the key: no slot, and no request to `/api/live-visitors`.
 - Edit the Main menu global in the admin (reorder, add an external item), reload: the cards follow; an external item opens in a new tab.
 
 **Gotchas**
@@ -29,6 +31,8 @@ One section per feature area. Each answers the same four questions: what exists,
 - On a fresh load the inner menu and the article stream in after the main menu (about 400ms later on Vercel). Wait for them before a screenshot, or the inner menu looks empty.
 - Scripts can't trigger the overscroll bounce. To check the menus stay put, read the computed `position` (`fixed`) of the main menu's `.scrollable-area` and of the inner menu's wrapper (the parent of its `.scrollable-area`), plus each menu's `getBoundingClientRect().top` (`0`) at both scroll ends. A seeded post fits a 900px viewport, so shrink the viewport height to make it scroll.
 - On mobile, the main menu's overlay is always in the DOM, `invisible` while closed: read its `data-open`, not whether it exists. Its links are in the DOM twice (column and overlay).
+- `/api/live-visitors` keeps its answer for a minute in `next start` (and on the CDN), failures included; `next dev` asks PostHog on every call. Changing the stand-in's answer shows after that minute.
+- The live visitor count is in the DOM twice, like the links (column and overlay), but one poller serves both: expect one request per minute, not two.
 - When the browser pane is hidden, the page gets no frames: transitions freeze at their start values and view transitions are skipped. Finish them with `document.getAnimations().forEach(a => a.finish())` (skip infinite ones) before reading end states, or show the pane. To watch animations frame by frame, or emulate reduced motion (`Emulation.setEmulatedMedia`), drive a headless Chrome over the DevTools protocol instead: it renders frames while hidden.
 - A route transition that ends within a frame or two was skipped by the browser: an element it captured stopped rendering mid-transition (for example a class switching it to `display: none`).
 

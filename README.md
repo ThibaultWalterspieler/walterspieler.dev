@@ -74,6 +74,7 @@ Edit `.env.local` and provide values for:
 - `NEXT_PUBLIC_BASE_URL`: Your site's base URL (e.g., http://localhost:2499)
 - `NEXT_PUBLIC_POSTHOG_KEY`: PostHog API key (for analytics)
 - `NEXT_PUBLIC_POSTHOG_HOST`: PostHog host URL
+- `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`: optional, for the live visitor count in the main menu. A PostHog personal API key with the `query:read` scope on this project only, and the project's numeric ID. Without them the menu shows no count. Server only: never prefix them with `NEXT_PUBLIC_`
 - `DATABASE_URI`: PostgreSQL database connection string
 - `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`: an R2 API token with Object Read & Write on the `walterspieler-media` bucket, for Media uploads (`docs/adr/0006`)
 - `RESEND_API_KEY`: Resend API key for email functionality
