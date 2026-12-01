@@ -159,7 +159,7 @@ One section per feature area. Each answers the same four questions: what exists,
 **Gotchas**
 
 - `pnpm seed` passes `context.disableRevalidate`: outside Next.js there is no cache to expire.
-- `cacheLife("max")` also refreshes a page in the background after 30 days. A page with a TweetCard block refreshes daily instead, to pick up the tweet; nothing else does.
+- `cacheLife("max")` also refreshes a page in the background after 30 days. Blog post pages refresh daily instead, to pick up their Views (hourly while PostHog fails; docs/adr/0008), and so does any page with a TweetCard block, to pick up the tweet; nothing else does. Without `POSTHOG_PERSONAL_API_KEY`, blog post pages keep the 30 days.
 - A failed revalidation is logged and never blocks the save.
 
 ## Redirects
@@ -193,4 +193,8 @@ One section per feature area. Each answers the same four questions: what exists,
 
 **What exists**: PostHog page views, Vercel Speed Insights, and Umami in production.
 
-**Driving it**: nothing to drive locally. In development PostHog sends no events and Speed Insights only logs to the console.
+Each blog post's header also shows its Views ("6K views", with an eye icon; hovering or focusing it opens a tooltip with the exact views and readers, "5,987 views by 4,783 readers since March 2024"), read from version 2 of the PostHog endpoint `blog_post_views` (`src/lib/analytics/queries.ts`) and cached for a day.
+
+**Driving it**: nothing to drive locally for capture. In development PostHog sends no events and Speed Insights only logs to the console. To see Views, set `POSTHOG_PERSONAL_API_KEY` (scope `endpoint:read`) and open a post whose slug has views on production, such as `biome-js-prettier-eslint-killer`; the seed's posts have none.
+
+**Gotchas**: without the key, or when PostHog fails, the header shows no count and the build still succeeds. A failure goes to the server log and is kept for an hour, so the page retries within the hour; `POSTHOG_PERSONAL_API_KEY=wrong pnpm build` lists blog posts at `1h`. Editing the endpoint's query in PostHog creates a new version: the site keeps reading the pinned one until `BLOG_POST_VIEWS_URL` moves.

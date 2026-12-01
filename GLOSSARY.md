@@ -52,6 +52,10 @@ _Avoid_: references, bibliography, citations
 The date of a blog post's most recent Update, shown in its header after the creation date. Corrections leave it alone; a post without an Update has none.
 _Avoid_: last modified, revision date
 
+**Views**:
+How many times a blog post was opened since March 2024, when PostHog was added to the site, shown in its header after the dates. Its tooltip also gives the number of distinct **readers** behind them. French and English URLs of a post count as one post; bots are left out. Refreshed daily (docs/adr/0008).
+_Avoid_: reads, hits, impressions
+
 **Draft / Published**:
 The two states of a blog post or experience post (`_status`). Visitors are meant to see published posts only.
 _Avoid_: live, unpublished, private
