@@ -1,6 +1,7 @@
 import { FC } from "react";
 
 import ExperienceCard from "@/components/experiences/experience-card";
+import { prepareTechnologies } from "@/components/experiences/prepare-technologies";
 import { formatDateDiff } from "@/lib/date";
 import { ExperiencePost } from "@payload-types";
 
@@ -39,13 +40,10 @@ const ExperiencesBlock: FC<Props> = async (props) => {
               link={experiencePost.experience.companyWebsite || ""}
               logo={""}
               relatedWorkPostSlug={experiencePost.slug}
-              tags={
-                experiencePost.experience.usedTechnologies?.map(
-                  (technology) => ({
-                    name: technology?.technology || "",
-                  }),
-                ) || []
-              }
+              // Prepared here, on the server, so simple-icons stays out of the client bundle.
+              technologies={prepareTechnologies(
+                experiencePost.experience.usedTechnologies,
+              )}
               title={experiencePost.title}
             />
           );
