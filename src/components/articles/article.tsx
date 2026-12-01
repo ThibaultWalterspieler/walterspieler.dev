@@ -1,10 +1,22 @@
 import { FC } from "react";
 
+import { Eye } from "lucide-react";
+
 import { getUpdatedDate } from "@/components/articles/updated-date";
 import Content from "@/components/common/content";
 import MediaImage from "@/components/common/media-image";
 import { H1, P } from "@/components/common/typography";
 import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  formatViews,
+  formatViewsInFull,
+  PostViews,
+} from "@/lib/analytics/post-views";
 import { formatDateToDayMonthYear } from "@/lib/date";
 import { BlogPost, ExperiencePost } from "@payload-types";
 
@@ -20,6 +32,8 @@ type WorkProps = {
 type BlogProps = {
   collection: "blog";
   content: BlogPost;
+  /** The header shows no Views when unknown. */
+  views?: PostViews;
 };
 
 type Props = (WorkProps | BlogProps) & CommonProps;
@@ -29,10 +43,15 @@ const Article: FC<Props> = (props) => {
 
   if (typeof content === "number") return null;
 
-  const updatedDate =
+  const blog =
     props.collection === "blog"
-      ? getUpdatedDate(props.content.content)
+      ? {
+          updatedDate: getUpdatedDate(props.content.content),
+          views: props.views,
+        }
       : undefined;
+  const updatedDate = blog?.updatedDate;
+  const views = blog?.views;
 
   return (
     <article>
@@ -50,6 +69,24 @@ const Article: FC<Props> = (props) => {
               </time>
             </>
           )}
+          {views ? (
+            <>
+              {" · "}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  {/* Focusable so keyboard users can open the tooltip too. */}
+                  <span
+                    className="inline-flex items-center gap-1 align-bottom tabular-nums"
+                    tabIndex={0}
+                  >
+                    <Eye aria-hidden className="size-3.5" />
+                    {formatViews(views.views)}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{formatViewsInFull(views)}</TooltipContent>
+              </Tooltip>
+            </>
+          ) : null}
         </p>
         <Separator />
         <span className="text-muted mt-5 mb-5">

@@ -7,6 +7,7 @@ import Article from "@/components/articles/article";
 import ArticleBreadcrumb from "@/components/articles/article-breadcrumb";
 import { getUpdatedDate } from "@/components/articles/updated-date";
 import PageTransition from "@/components/common/page-transition";
+import { getPostViews } from "@/lib/analytics/queries";
 import { getPublishedPost, getPublishedPosts } from "@/lib/payload/queries";
 import getSchemaNewsArticle from "@/lib/schema-dts/news-article";
 import getMetadata from "@/lib/seo/metadata";
@@ -29,7 +30,10 @@ const BlogPostPage: FC<Props> = async (props) => {
   const { params } = props;
   const { slug } = await params;
 
-  const blogPost = await getBlogPost(slug);
+  const [blogPost, postViews] = await Promise.all([
+    getBlogPost(slug),
+    getPostViews(),
+  ]);
 
   const jsonLd = getSchemaNewsArticle(
     blogPost.meta?.title || blogPost.title,
@@ -48,7 +52,12 @@ const BlogPostPage: FC<Props> = async (props) => {
         <div className="content-wrapper mt-14 lg:mt-0">
           <div className="content">
             <ArticleBreadcrumb collection="blog" title={blogPost.title} />
-            <Article collection="blog" content={blogPost} slug={slug} />
+            <Article
+              collection="blog"
+              content={blogPost}
+              slug={slug}
+              views={postViews[slug]}
+            />
           </div>
         </div>
       </div>
