@@ -38,3 +38,7 @@ next-env.d.ts
 .env
 # decision logs (pstack show-me-your-work)
 /.audit/
+
+# wrangler (workers/)
+.wrangler/
+.dev.vars

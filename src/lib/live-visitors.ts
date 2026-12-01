@@ -1,57 +1,26 @@
-export const LIVE_VISITOR_WINDOW_MINUTES = 5;
+/** Where browsers reach the presence Worker (workers/live-visitors), or null when the site shows no count. */
+export const LIVE_VISITORS_URL =
+  process.env.NEXT_PUBLIC_LIVE_VISITORS_URL || null;
 
-const toCount = (value: unknown): number | null =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0
-    ? value
-    : null;
+/** The count in a message the presence Worker pushes: `{"count":3}`. */
+export const parseLiveVisitorMessage = (message: unknown): number | null => {
+  if (typeof message !== "string") return null;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
+  try {
+    const { count } = JSON.parse(message) as { count?: unknown };
 
-export const parsePostHogCount = (body: unknown): number | null => {
-  if (!isRecord(body) || !Array.isArray(body.results)) return null;
-
-  const [firstRow] = body.results;
-
-  return Array.isArray(firstRow) ? toCount(firstRow[0]) : null;
+    return typeof count === "number" && Number.isInteger(count) && count >= 0
+      ? count
+      : null;
+  } catch {
+    return null;
+  }
 };
 
-export const parseLiveVisitorCount = (body: unknown): number | null =>
-  isRecord(body) ? toCount(body.count) : null;
-
-// Never "0 visitors": PostHog may not have counted the visitor reading this
-// yet (it lags by minutes, and blockers stop it), but they are there.
+// Never "0 visitors": the visitor reading it is there.
 export const liveVisitorLabel = (count: number): string =>
   count <= 1 ? "Just you" : `${count} visitors`;
 
-const POSTHOG_DEFAULT_ORIGIN = "https://us.posthog.com";
-
-// PostHog's ingestion hosts (`eu.i.posthog.com`) refuse the query API, which
-// lives one label up (`eu.posthog.com`). A relative proxy path cannot be
-// queried.
-const postHogApiOrigin = (ingestionHost: string | undefined): string | null => {
-  if (!ingestionHost) return POSTHOG_DEFAULT_ORIGIN;
-  if (!URL.canParse(ingestionHost)) return null;
-
-  return new URL(ingestionHost).origin.replace(
-    /\.i\.posthog\.com$/,
-    ".posthog.com",
-  );
-};
-
-type PostHogQueryConfig = { url: string; key: string };
-
-export const postHogQueryConfig = (
-  env: Record<string, string | undefined>,
-): PostHogQueryConfig | null => {
-  const key = env.POSTHOG_PERSONAL_API_KEY;
-  const projectId = env.POSTHOG_PROJECT_ID;
-  const origin = postHogApiOrigin(env.NEXT_PUBLIC_POSTHOG_HOST);
-
-  if (!key || !projectId || !origin) return null;
-
-  return {
-    key,
-    url: `${origin}/api/projects/${encodeURIComponent(projectId)}/query/`,
-  };
-};
+/** How long to wait before reconnecting, after `failures` failed attempts in a row. */
+export const reconnectDelayMs = (failures: number): number =>
+  Math.min(1000 * 2 ** failures, 30_000);

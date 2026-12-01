@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
   prettier,
   globalIgnores([
     ".next/**",
+    "**/.wrangler/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

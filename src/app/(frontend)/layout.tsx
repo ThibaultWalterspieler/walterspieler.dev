@@ -7,7 +7,6 @@ import Analytics from "@/components/analytics";
 import MainMenuContent from "@/components/common/main-menu-content";
 import SideMenu from "@/components/common/side-menu";
 import { MenuContextProvider } from "@/contexts/menu-context";
-import { postHogQueryConfig } from "@/lib/live-visitors";
 import { getMainMenu, getMe } from "@/lib/payload/queries";
 import { cn } from "@/lib/utils";
 
@@ -45,11 +44,7 @@ const RootLayout: FC<Props> = async (props) => {
         <MenuContextProvider>
           <div className="lg:flex">
             <SideMenu>
-              <MainMenuContent
-                mainMenu={mainMenu}
-                me={me}
-                showLiveVisitorCount={postHogQueryConfig(process.env) !== null}
-              />
+              <MainMenuContent mainMenu={mainMenu} me={me} />
             </SideMenu>
             <div className="blueprint-layout flex flex-1">{children}</div>
           </div>

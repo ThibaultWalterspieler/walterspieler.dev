@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   liveVisitorLabel,
-  parseLiveVisitorCount,
-  parsePostHogCount,
-  postHogQueryConfig,
+  parseLiveVisitorMessage,
+  reconnectDelayMs,
 } from "@/lib/live-visitors";
 
 describe("liveVisitorLabel", () => {
@@ -22,85 +21,31 @@ describe("liveVisitorLabel", () => {
   });
 });
 
-describe("parsePostHogCount", () => {
-  it("reads the count from a query result", () => {
-    expect(parsePostHogCount({ columns: ["count"], results: [[3]] })).toBe(3);
+describe("parseLiveVisitorMessage", () => {
+  it("reads the count the presence Worker pushes", () => {
+    expect(parseLiveVisitorMessage('{"count":4}')).toBe(4);
+    expect(parseLiveVisitorMessage('{"count":0}')).toBe(0);
   });
 
-  it("reads zero as a count, not as a failure", () => {
-    expect(parsePostHogCount({ results: [[0]] })).toBe(0);
-  });
-
-  it("refuses anything that is not a whole, non-negative count", () => {
-    expect(parsePostHogCount({ results: [] })).toBeNull();
-    expect(parsePostHogCount({ results: [["3"]] })).toBeNull();
-    expect(parsePostHogCount({ results: [[-1]] })).toBeNull();
-    expect(parsePostHogCount({ results: [[2.5]] })).toBeNull();
-    expect(parsePostHogCount({ detail: "Rate limited" })).toBeNull();
-    expect(parsePostHogCount(null)).toBeNull();
-    expect(parsePostHogCount("3")).toBeNull();
+  it("reads anything else as no count", () => {
+    expect(parseLiveVisitorMessage("pong")).toBeNull();
+    expect(parseLiveVisitorMessage('{"count":"4"}')).toBeNull();
+    expect(parseLiveVisitorMessage('{"count":-1}')).toBeNull();
+    expect(parseLiveVisitorMessage('{"count":2.5}')).toBeNull();
+    expect(parseLiveVisitorMessage("null")).toBeNull();
+    expect(parseLiveVisitorMessage(new ArrayBuffer(4))).toBeNull();
   });
 });
 
-describe("parseLiveVisitorCount", () => {
-  it("reads the count our endpoint answers", () => {
-    expect(parseLiveVisitorCount({ count: 4 })).toBe(4);
+describe("reconnectDelayMs", () => {
+  it("retries quickly at first, then backs off", () => {
+    expect(reconnectDelayMs(0)).toBe(1_000);
+    expect(reconnectDelayMs(1)).toBe(2_000);
+    expect(reconnectDelayMs(3)).toBe(8_000);
   });
 
-  it("reads an unavailable count as none", () => {
-    expect(parseLiveVisitorCount({ count: null })).toBeNull();
-    expect(parseLiveVisitorCount({})).toBeNull();
-    expect(parseLiveVisitorCount("<html>")).toBeNull();
-    expect(parseLiveVisitorCount({ count: "4" })).toBeNull();
-  });
-});
-
-describe("postHogQueryConfig", () => {
-  const env = {
-    NEXT_PUBLIC_POSTHOG_HOST: "https://eu.i.posthog.com",
-    POSTHOG_PERSONAL_API_KEY: "phx_test",
-    POSTHOG_PROJECT_ID: "12345",
-  };
-
-  it("points at the project's query endpoint, with the key to call it", () => {
-    expect(postHogQueryConfig(env)).toEqual({
-      key: "phx_test",
-      url: "https://eu.posthog.com/api/projects/12345/query/",
-    });
-  });
-
-  const urlFor = (host: string | undefined) =>
-    postHogQueryConfig({ ...env, NEXT_PUBLIC_POSTHOG_HOST: host })?.url;
-
-  it("queries the region the site sends its events to", () => {
-    expect(urlFor("https://us.i.posthog.com")).toBe(
-      "https://us.posthog.com/api/projects/12345/query/",
-    );
-  });
-
-  it("defaults to the US cloud, as posthog-js does", () => {
-    expect(urlFor(undefined)).toBe(
-      "https://us.posthog.com/api/projects/12345/query/",
-    );
-  });
-
-  it("keeps a host that already serves the API, without its path", () => {
-    expect(urlFor("https://eu.posthog.com/")).toBe(
-      "https://eu.posthog.com/api/projects/12345/query/",
-    );
-    expect(urlFor("https://posthog.example.com/ingest")).toBe(
-      "https://posthog.example.com/api/projects/12345/query/",
-    );
-  });
-
-  it("is absent until the key, the project and a host we can query are all set", () => {
-    expect(
-      postHogQueryConfig({ ...env, POSTHOG_PERSONAL_API_KEY: undefined }),
-    ).toBeNull();
-    expect(postHogQueryConfig({ ...env, POSTHOG_PROJECT_ID: "" })).toBeNull();
-    expect(
-      postHogQueryConfig({ ...env, NEXT_PUBLIC_POSTHOG_HOST: "/ingest" }),
-    ).toBeNull();
-    expect(postHogQueryConfig({})).toBeNull();
+  it("never waits more than 30 seconds", () => {
+    expect(reconnectDelayMs(5)).toBe(30_000);
+    expect(reconnectDelayMs(50)).toBe(30_000);
   });
 });

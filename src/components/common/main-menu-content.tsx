@@ -3,17 +3,12 @@ import { FC } from "react";
 import LiveVisitorCount from "@/components/common/live-visitor-count";
 import MainMenuItems from "@/components/common/main-menu-items";
 import MiscMenu from "@/components/misc-menu";
+import { LIVE_VISITORS_URL } from "@/lib/live-visitors";
 import { cn } from "@/lib/utils";
 import { MainMenu, Me } from "@payload-types";
 
-type Props = {
-  me: Me;
-  mainMenu: MainMenu;
-  showLiveVisitorCount: boolean;
-};
-
-const MainMenuContent: FC<Props> = (props) => {
-  const { me, mainMenu, showLiveVisitorCount } = props;
+const MainMenuContent: FC<{ me: Me; mainMenu: MainMenu }> = (props) => {
+  const { me, mainMenu } = props;
 
   return (
     <>
@@ -29,11 +24,11 @@ const MainMenuContent: FC<Props> = (props) => {
           "border-t-border flex justify-between gap-3 p-5 md:border-t",
           // The count shares the row of "Other" at every width, so the footer
           // keeps its height whether or not a count has arrived.
-          showLiveVisitorCount ? "items-center" : "lg:flex-col xl:flex-row",
+          LIVE_VISITORS_URL ? "items-center" : "lg:flex-col xl:flex-row",
         )}
       >
         <MiscMenu labels={{ legalNotice: "Legal Notice" }} title={"Other"} />
-        {showLiveVisitorCount && <LiveVisitorCount />}
+        {LIVE_VISITORS_URL && <LiveVisitorCount />}
       </footer>
     </>
   );

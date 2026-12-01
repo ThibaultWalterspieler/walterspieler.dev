@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "walterspieler-live-visitors",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Production, and this project's Vercel preview deployments.
+    "ALLOWED_ORIGINS": "https://walterspieler.dev,https://www.walterspieler.dev,https://*-walterspieler-dev.vercel.app",
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "LIVE_VISITORS", "class_name": "LiveVisitors" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveVisitors"] }],
+}
