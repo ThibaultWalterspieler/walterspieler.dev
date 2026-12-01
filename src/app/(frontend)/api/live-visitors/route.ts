@@ -12,7 +12,7 @@ const QUERY = `SELECT count(DISTINCT distinct_id) FROM events WHERE event = '$pa
 
 // Cached in the server too, not only at the CDN: a query string added to the
 // URL skips the CDN, and every call would otherwise spend PostHog's rate
-// limit (240 queries a minute). A failure is cached like a count, so a
+// limit. A failure is cached like a count, so a
 // PostHog outage costs one call a minute.
 const readLiveVisitorCount = async (): Promise<number | null> => {
   "use cache";

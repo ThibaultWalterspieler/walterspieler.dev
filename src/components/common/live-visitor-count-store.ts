@@ -15,7 +15,9 @@ let isRefreshing = false;
 const listeners = new Set<() => void>();
 
 const refresh = async () => {
-  // React's development double mount subscribes twice in a row.
+  // One request at a time: a tab shown again mid-request, or React's
+  // development double mount, would start a second whose answer could land
+  // after a newer one.
   if (isRefreshing) return;
 
   isRefreshing = true;
@@ -23,7 +25,11 @@ const refresh = async () => {
   let next: number | null = null;
 
   try {
-    const response = await fetch("/api/live-visitors");
+    // Without a timeout a stalled request would hold `isRefreshing`, and
+    // with it every later refresh.
+    const response = await fetch("/api/live-visitors", {
+      signal: AbortSignal.timeout(10_000),
+    });
 
     if (response.ok) next = parseLiveVisitorCount(await response.json());
   } catch {

@@ -4,7 +4,6 @@ import {
   liveVisitorLabel,
   parseLiveVisitorCount,
   parsePostHogCount,
-  postHogApiOrigin,
   postHogQueryConfig,
 } from "@/lib/live-visitors";
 
@@ -32,7 +31,7 @@ describe("parsePostHogCount", () => {
     expect(parsePostHogCount({ results: [[0]] })).toBe(0);
   });
 
-  it("refuses anything that is not a whole, positive count", () => {
+  it("refuses anything that is not a whole, non-negative count", () => {
     expect(parsePostHogCount({ results: [] })).toBeNull();
     expect(parsePostHogCount({ results: [["3"]] })).toBeNull();
     expect(parsePostHogCount({ results: [[-1]] })).toBeNull();
@@ -56,35 +55,6 @@ describe("parseLiveVisitorCount", () => {
   });
 });
 
-describe("postHogApiOrigin", () => {
-  it("queries the region the site sends its events to", () => {
-    expect(postHogApiOrigin("https://eu.i.posthog.com")).toBe(
-      "https://eu.posthog.com",
-    );
-    expect(postHogApiOrigin("https://us.i.posthog.com")).toBe(
-      "https://us.posthog.com",
-    );
-  });
-
-  it("defaults to the US cloud, as posthog-js does", () => {
-    expect(postHogApiOrigin(undefined)).toBe("https://us.posthog.com");
-    expect(postHogApiOrigin("")).toBe("https://us.posthog.com");
-  });
-
-  it("keeps a host that already serves the API, without its path", () => {
-    expect(postHogApiOrigin("https://eu.posthog.com/")).toBe(
-      "https://eu.posthog.com",
-    );
-    expect(postHogApiOrigin("https://posthog.example.com/ingest")).toBe(
-      "https://posthog.example.com",
-    );
-  });
-
-  it("has no answer for a host it cannot query, such as a relative proxy path", () => {
-    expect(postHogApiOrigin("/ingest")).toBeNull();
-  });
-});
-
 describe("postHogQueryConfig", () => {
   const env = {
     NEXT_PUBLIC_POSTHOG_HOST: "https://eu.i.posthog.com",
@@ -97,6 +67,30 @@ describe("postHogQueryConfig", () => {
       key: "phx_test",
       url: "https://eu.posthog.com/api/projects/12345/query/",
     });
+  });
+
+  const urlFor = (host: string | undefined) =>
+    postHogQueryConfig({ ...env, NEXT_PUBLIC_POSTHOG_HOST: host })?.url;
+
+  it("queries the region the site sends its events to", () => {
+    expect(urlFor("https://us.i.posthog.com")).toBe(
+      "https://us.posthog.com/api/projects/12345/query/",
+    );
+  });
+
+  it("defaults to the US cloud, as posthog-js does", () => {
+    expect(urlFor(undefined)).toBe(
+      "https://us.posthog.com/api/projects/12345/query/",
+    );
+  });
+
+  it("keeps a host that already serves the API, without its path", () => {
+    expect(urlFor("https://eu.posthog.com/")).toBe(
+      "https://eu.posthog.com/api/projects/12345/query/",
+    );
+    expect(urlFor("https://posthog.example.com/ingest")).toBe(
+      "https://posthog.example.com/api/projects/12345/query/",
+    );
   });
 
   it("is absent until the key, the project and a host we can query are all set", () => {

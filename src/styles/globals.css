@@ -20,7 +20,6 @@
   --default-transition-timing-function: var(--ease-smooth);
 
   --animate-text-gradient: text-gradient 2.5s linear infinite;
-  /* The live visitor count's dot, once each time the count changes. */
   --animate-live-halo: live-halo 400ms var(--ease-smooth) both;
 
   /*

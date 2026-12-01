@@ -8,7 +8,7 @@ One section per feature area. Each answers the same four questions: what exists,
 
 - The main menu, left: the site owner's name and role (from the **Me** global), then one card per **menu item** of the **Main menu** global, each with the icon of its type (home, blog, experiences, contact, 99Stud; the lab and other types have no icon).
 - The "Other" button at the bottom: a dropdown with "Thibault Walterspieler - <year>", "Legal Notice" and "Open source".
-- Beside "Other", the **live visitor count**: a dot and "Just you" or "N visitors" (the last 5 minutes, per PostHog). The browser asks `/api/live-visitors` on load, then every minute while the tab is visible. Only rendered when `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` are set; empty when PostHog can't be read.
+- Beside "Other", the **live visitor count**: a dot and "Just you" or "N visitors" (the last 5 minutes, per PostHog). The browser asks `/api/live-visitors` on load, then every minute while the tab is visible. Only rendered when `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` are set at build time (and `NEXT_PUBLIC_POSTHOG_HOST` is unset or a full URL, not a relative proxy path). When PostHog can't be read, its box stays, empty, in the row of "Other".
 - On blog and experience routes, the **inner menu**: a second column listing the section's posts.
 - From `lg` up, both menus are pinned to the viewport (`position: fixed`): they stay put while the page scrolls, including the overscroll bounce at the top and bottom on macOS and iOS.
 - Below `lg`, both menus collapse: one button (top right, `aria-label` "Open menu" / "Close menu") opens and closes the main menu as an overlay; a back arrow (top left) reopens the inner menu. Picking a post slides the inner menu away.
@@ -21,7 +21,7 @@ One section per feature area. Each answers the same four questions: what exists,
 - Click each menu card; the card of the current section turns active (`/blog/<slug>` keeps "Blog" active).
 - Open "Other", follow both links.
 - Resize to the mobile preset, open and close the overlay menu.
-- Live visitor count: point `NEXT_PUBLIC_POSTHOG_HOST` at a local stand-in for PostHog's query API (any server answering `POST /api/projects/<id>/query/` with `{"results": [[3]]}`), set the two `POSTHOG_*` variables to any value, reload: "3 visitors". Answer `[[1]]`: "Just you". Answer a 500: the slot is empty. Unset the key: no slot, and no request to `/api/live-visitors`.
+- Live visitor count: point `NEXT_PUBLIC_POSTHOG_HOST` at a local stand-in for PostHog's query API (any server answering `POST /api/projects/<id>/query/` with `{"results": [[3]]}`), set the two `POSTHOG_*` variables to any value, reload: "3 visitors". Answer `[[1]]`: "Just you". Answer a 500: the slot is empty. Unset the key and restart (rebuild, under `next start`: the layout reads it at build): no slot, and no request to `/api/live-visitors`.
 - Edit the Main menu global in the admin (reorder, add an external item), reload: the cards follow; an external item opens in a new tab.
 
 **Gotchas**

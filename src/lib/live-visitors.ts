@@ -12,7 +12,6 @@ const toCount = (value: unknown): number | null =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-/** The count in the body PostHog's query API answers: `{ results: [[3]] }`. */
 export const parsePostHogCount = (body: unknown): number | null => {
   if (!isRecord(body) || !Array.isArray(body.results)) return null;
 
@@ -21,7 +20,6 @@ export const parsePostHogCount = (body: unknown): number | null => {
   return Array.isArray(firstRow) ? toCount(firstRow[0]) : null;
 };
 
-/** The count in the body `/api/live-visitors` answers: `{ count: 3 }`. */
 export const parseLiveVisitorCount = (body: unknown): number | null =>
   isRecord(body) ? toCount(body.count) : null;
 
@@ -38,9 +36,7 @@ const POSTHOG_DEFAULT_ORIGIN = "https://us.posthog.com";
  * refuse the query API, which lives one label up (`eu.posthog.com`).
  * Null when the host is not a URL we can query, such as a relative proxy path.
  */
-export const postHogApiOrigin = (
-  ingestionHost: string | undefined,
-): string | null => {
+const postHogApiOrigin = (ingestionHost: string | undefined): string | null => {
   if (!ingestionHost) return POSTHOG_DEFAULT_ORIGIN;
   if (!URL.canParse(ingestionHost)) return null;
 
@@ -50,7 +46,7 @@ export const postHogApiOrigin = (
   );
 };
 
-export type PostHogQueryConfig = { url: string; key: string };
+type PostHogQueryConfig = { url: string; key: string };
 
 /**
  * What the count needs from the environment, or null when any of it is
