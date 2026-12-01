@@ -20,6 +20,8 @@
   --default-transition-timing-function: var(--ease-smooth);
 
   --animate-text-gradient: text-gradient 2.5s linear infinite;
+  /* The live visitor count's dot, once each time the count changes. */
+  --animate-live-halo: live-halo 400ms var(--ease-smooth) both;
 
   /*
     Ayu Dark, from the IDE palette in ayu-colors v9.1.0
@@ -54,6 +56,17 @@
   @keyframes text-gradient {
     to {
       background-position: 200% center;
+    }
+  }
+
+  @keyframes live-halo {
+    from {
+      opacity: 0.6;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 3;
     }
   }
 }
