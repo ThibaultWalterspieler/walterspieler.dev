@@ -8,5 +8,5 @@ The hooks call `revalidateTag` directly because Payload runs inside the same Nex
 
 ## Consequences
 
-- A new collection or global that public pages show needs the `revalidate-cms` hooks, and a new read needs the shared tag. Either omission leaves pages stale until the 30-day background refresh of `cacheLife("max")`, the only timer left.
+- A new collection or global that public pages show needs the `revalidate-cms` hooks, and a new read needs the shared tag. Either omission leaves pages stale until the 30-day background refresh of `cacheLife("max")`. The only other timers are the daily refresh of pages with a TweetCard block and of blog post pages, for their Views (docs/adr/0008); neither re-reads the CMS.
 - A draft saved over a draft expires nothing, because visitors see published posts only.

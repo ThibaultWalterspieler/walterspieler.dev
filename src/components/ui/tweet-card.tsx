@@ -265,12 +265,21 @@ export const MagicTweet = ({
 
 // An uncached fetch is request-time data under Cache Components: the tweet would
 // be fetched from X on every visit and left out of the prerendered page.
-// A failed fetch throws, and a thrown error is never cached.
+// Never throws: during a prerender, an error thrown from a cached function fails
+// the build even when the caller catches it. A failure (X down, an invalid id)
+// is kept for an hour instead and shows the "not found" card.
 const getCachedTweet = async (id: string) => {
   "use cache";
-  cacheLife("days");
 
-  return getTweet(id);
+  try {
+    const tweet = await getTweet(id);
+    cacheLife("days");
+    return tweet;
+  } catch (error) {
+    console.error(error);
+    cacheLife("hours");
+    return undefined;
+  }
 };
 
 /**
@@ -280,20 +289,11 @@ export const TweetCard = async ({
   id,
   components,
   fallback = <TweetSkeleton />,
-  onError,
   ...props
-}: TweetProps & {
+}: Omit<TweetProps, "onError"> & {
   className?: string;
 }) => {
-  const tweet = id
-    ? await getCachedTweet(id).catch((err) => {
-        if (onError) {
-          onError(err);
-        } else {
-          console.error(err);
-        }
-      })
-    : undefined;
+  const tweet = id ? await getCachedTweet(id) : undefined;
 
   if (!tweet) {
     const NotFound = components?.TweetNotFound || TweetNotFound;

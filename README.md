@@ -75,6 +75,7 @@ Edit `.env.local` and provide values for:
 - `NEXT_PUBLIC_POSTHOG_KEY`: PostHog API key (for analytics)
 - `NEXT_PUBLIC_POSTHOG_HOST`: PostHog host URL
 - `NEXT_PUBLIC_LIVE_VISITORS_URL`: optional, the `wss://` address of the presence Worker, for the live visitor count in the main menu (see [Live visitor count](#live-visitor-count)). Without it the menu shows no count. Read at build time
+- `POSTHOG_PERSONAL_API_KEY`: a PostHog personal API key with the `endpoint:read` scope, for the view count on blog posts. Optional: without it posts show none
 - `DATABASE_URI`: PostgreSQL database connection string
 - `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`: an R2 API token with Object Read & Write on the `walterspieler-media` bucket, for Media uploads (`docs/adr/0006`)
 - `RESEND_API_KEY`: Resend API key for email functionality
