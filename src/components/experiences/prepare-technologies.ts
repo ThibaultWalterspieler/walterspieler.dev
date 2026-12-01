@@ -20,15 +20,23 @@ export type PreparedTechnology = {
 };
 
 // Keyed by the normalised name, so "Next.js", "NextJS" and "nextjs" all match.
-const ICONS: Record<string, SimpleIcon> = {
+// Short forms the owner may type ("Vue", "TS") point at the same logo.
+const TECHNOLOGY_ICONS: Record<string, SimpleIcon> = {
   javascript: siJavascript,
+  js: siJavascript,
+  nest: siNestjs,
   nestjs: siNestjs,
+  next: siNextdotjs,
   nextjs: siNextdotjs,
+  node: siNodedotjs,
   nodejs: siNodedotjs,
   prisma: siPrisma,
   python: siPython,
   react: siReact,
+  reactjs: siReact,
+  ts: siTypescript,
   typescript: siTypescript,
+  vue: siVuedotjs,
   vuejs: siVuedotjs,
 };
 
@@ -36,7 +44,7 @@ const normalise = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export const prepareTechnologies = (
-  usedTechnologies: Experience["usedTechnologies"] | undefined,
+  usedTechnologies: Experience["usedTechnologies"],
 ): PreparedTechnology[] =>
   (usedTechnologies ?? []).flatMap(({ technology }) => {
     const name = technology?.trim();
@@ -45,5 +53,5 @@ export const prepareTechnologies = (
       return [];
     }
 
-    return [{ name, iconPath: ICONS[normalise(name)]?.path }];
+    return [{ name, iconPath: TECHNOLOGY_ICONS[normalise(name)]?.path }];
   });

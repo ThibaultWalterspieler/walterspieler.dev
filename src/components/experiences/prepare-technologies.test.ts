@@ -1,4 +1,12 @@
-import { siNestjs, siNextdotjs } from "simple-icons";
+import {
+  siJavascript,
+  siNestjs,
+  siNextdotjs,
+  siNodedotjs,
+  siReact,
+  siTypescript,
+  siVuedotjs,
+} from "simple-icons";
 import { describe, expect, it } from "vitest";
 
 import { prepareTechnologies } from "@/components/experiences/prepare-technologies";
@@ -19,6 +27,20 @@ describe("prepareTechnologies", () => {
     ).map((technology) => technology.iconPath);
 
     expect(icons).toEqual([siNestjs.path, siNestjs.path, siNestjs.path]);
+  });
+
+  it("matches the short forms the owner may type", () => {
+    const icons = prepareTechnologies(
+      technologies("Vue", "Node", "React.js", "TS", "JS"),
+    ).map((technology) => technology.iconPath);
+
+    expect(icons).toEqual([
+      siVuedotjs.path,
+      siNodedotjs.path,
+      siReact.path,
+      siTypescript.path,
+      siJavascript.path,
+    ]);
   });
 
   it("keeps a technology without a known logo, with no icon", () => {
