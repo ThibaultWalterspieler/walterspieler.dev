@@ -19,6 +19,14 @@ Most skills come from the [`mattpocock-skills`](https://github.com/mattpocock/sk
 
 Small change, one session: steps 1, 4, 5, 7.
 
+## Hands off: one issue to a PR
+
+`/autonomous <issue>` _(you)_ runs steps 4 to 7 for a GitHub issue without asking anything: it designs, builds test-first, runs the review passes, proves the change in the running app, opens the PR, and babysits it until CI is green and every review comment is answered. It never merges. It keeps a decision log in `.claude/autonomous/` (not committed) and ends with a report: the decisions it took alone, the findings it rejected, the follow-ups.
+
+It is as good as the issue: grill and spec first (steps 1 to 3) when the issue leaves real choices open. Start it in auto mode (or `claude --permission-mode bypassPermissions`), otherwise it stops on every permission prompt.
+
+`/address-pr-reviews` _(you)_ is its review-reply step on its own: run it after you have left comments on a PR.
+
 Type the review step in full, `/mattpocock-skills:code-review`: Claude Code also ships a built-in `/code-review`, which hunts bugs and does not review against `CODING_STANDARDS.md` and the spec.
 
 ## Side roads
@@ -40,15 +48,15 @@ Type the review step in full, `/mattpocock-skills:code-review`: Claude Code also
 
 ## Where each kind of knowledge lives
 
-| File                  | Read by                    | Holds                                                          |
-| --------------------- | -------------------------- | -------------------------------------------------------------- |
-| `AGENTS.md`           | every agent, every turn    | Pointers and the few rules that apply to all work. Kept short. |
-| `GLOSSARY.md`         | agents before exploring    | The project's words.                                           |
-| `docs/adr/`           | agents working in the area | Hard-to-reverse decisions and why. Created with the first one. |
-| `CODING_STANDARDS.md` | the reviewer               | Judgement calls tooling cannot enforce.                        |
-| `README.md`           | humans and agents          | Setup and schema commands. Local database: the verify skill.   |
-| `.claude/skills/`     | agents, on demand          | Repo-specific procedures: verifying, harsh review.             |
-| `docs/agents/`        | the skills                 | Tracker, labels, domain-doc layout, and this map.              |
+| File                  | Read by                    | Holds                                                                              |
+| --------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
+| `AGENTS.md`           | every agent, every turn    | Pointers and the few rules that apply to all work. Kept short.                     |
+| `GLOSSARY.md`         | agents before exploring    | The project's words.                                                               |
+| `docs/adr/`           | agents working in the area | Hard-to-reverse decisions and why. Created with the first one.                     |
+| `CODING_STANDARDS.md` | the reviewer               | Judgement calls tooling cannot enforce.                                            |
+| `README.md`           | humans and agents          | Setup and schema commands. Local database: the verify skill.                       |
+| `.claude/skills/`     | agents, on demand          | Repo-specific procedures: verifying, harsh review, hands-off runs, review replies. |
+| `docs/agents/`        | the skills                 | Tracker, labels, domain-doc layout, and this map.                                  |
 
 ## Where this setup comes from
 
