@@ -10,24 +10,27 @@ import {
   and passes each count to the others over a BroadcastChannel. No identifier
   is stored for this.
 
-  A tab only queues while it shows a counter and is visible, so a browser
-  whose tabs are all in the background stops counting.
+  A tab queues only while it is visible, and leaves the moment it is hidden:
+  a browser may suspend a hidden tab without running another line of it, and
+  a suspended tab holding the lock would leave the visible ones without a
+  count. The presence Worker waits before telling the others about a
+  departure, so switching tabs or reloading does not make the count dip.
 */
 const LOCK_NAME = "live-visitor-count";
 
 // The presence Worker drops a connection silent for 60s (presence.ts).
 const PING_EVERY_MS = 20_000;
 
-// Long enough to switch tabs and come back without leaving and rejoining.
-const HIDDEN_GRACE_MS = 30_000;
+// A network that died without closing the socket (Wi-Fi to cellular, sleep)
+// leaves it "open" for minutes: an unanswered ping is how we find out.
+const PONG_DUE_WITHIN_MS = 10_000;
 
 let count: number | null = null;
 const listeners = new Set<() => void>();
 
 let channel: BroadcastChannel | undefined;
-let isHoldingConnection = false;
 let leave: AbortController | undefined;
-let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
+let isWatchingPage = false;
 
 const setCount = (next: number | null) => {
   if (next === count) return;
@@ -41,6 +44,7 @@ const holdConnection = (url: string, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
     let socket: WebSocket | undefined;
     let pingTimer: ReturnType<typeof setInterval> | undefined;
+    let pongTimer: ReturnType<typeof setTimeout> | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
 
@@ -49,41 +53,65 @@ const holdConnection = (url: string, signal: AbortSignal) =>
       channel?.postMessage(next);
     };
 
+    const answerHello = ({ data }: MessageEvent) => {
+      if (data === "hello") channel?.postMessage(count);
+    };
+
+    const disconnect = () => {
+      clearInterval(pingTimer);
+      clearTimeout(pongTimer);
+      pongTimer = undefined;
+
+      if (!socket) return;
+
+      socket.onclose = null;
+      socket.onmessage = null;
+      socket.close();
+    };
+
+    const reconnect = () => {
+      disconnect();
+      publish(null);
+      retryTimer = setTimeout(connect, reconnectDelayMs(failures++));
+    };
+
     const connect = () => {
       socket = new WebSocket(url);
 
       socket.onopen = () => {
         failures = 0;
-        pingTimer = setInterval(() => socket?.send("ping"), PING_EVERY_MS);
+        pingTimer = setInterval(() => {
+          socket?.send("ping");
+          pongTimer ??= setTimeout(reconnect, PONG_DUE_WITHIN_MS);
+        }, PING_EVERY_MS);
       };
 
       socket.onmessage = (event) => {
-        if (event.data !== "pong") publish(parseLiveVisitorMessage(event.data));
+        if (event.data !== "pong") {
+          publish(parseLiveVisitorMessage(event.data));
+
+          return;
+        }
+
+        clearTimeout(pongTimer);
+        pongTimer = undefined;
       };
 
-      socket.onclose = () => {
-        clearInterval(pingTimer);
-
-        // Leaving on purpose: the next tab in the queue publishes its count.
-        if (signal.aborted) return;
-
-        publish(null);
-        retryTimer = setTimeout(connect, reconnectDelayMs(failures++));
-      };
+      socket.onclose = reconnect;
     };
 
     signal.addEventListener(
       "abort",
       () => {
         clearTimeout(retryTimer);
-        socket?.close();
-        isHoldingConnection = false;
+        disconnect();
+        channel?.removeEventListener("message", answerHello);
         resolve();
       },
       { once: true },
     );
 
-    isHoldingConnection = true;
+    channel?.addEventListener("message", answerHello);
     connect();
   });
 
@@ -93,17 +121,17 @@ const join = (url: string) => {
   leave = new AbortController();
   const { signal } = leave;
 
-  channel ??= new BroadcastChannel(LOCK_NAME);
-  channel.onmessage = ({ data }) => {
-    if (data === "hello") {
-      if (isHoldingConnection) channel?.postMessage(count);
-    } else if (!isHoldingConnection) {
-      setCount(typeof data === "number" ? data : null);
-    }
-  };
+  if (!channel) {
+    channel = new BroadcastChannel(LOCK_NAME);
+    channel.onmessage = ({ data }) => {
+      if (data !== "hello") setCount(typeof data === "number" ? data : null);
+    };
+  }
+
   // The tab holding the connection answers with the count it has.
   channel.postMessage("hello");
 
+  // Without Web Locks (an insecure context) each tab connects on its own.
   if (!navigator.locks) {
     void holdConnection(url, signal);
 
@@ -117,25 +145,28 @@ const join = (url: string) => {
 };
 
 const leaveNow = () => {
-  clearTimeout(hiddenTimer);
   leave?.abort();
   leave = undefined;
+  // Not a count to show again on return: it may be minutes old by then.
+  setCount(null);
 };
 
 const syncPresence = () => {
-  clearTimeout(hiddenTimer);
-
-  if (!LIVE_VISITORS_URL || listeners.size === 0) leaveNow();
-  else if (document.hidden) hiddenTimer = setTimeout(leaveNow, HIDDEN_GRACE_MS);
-  else join(LIVE_VISITORS_URL);
+  if (LIVE_VISITORS_URL && listeners.size > 0 && !document.hidden) {
+    join(LIVE_VISITORS_URL);
+  } else {
+    leaveNow();
+  }
 };
 
 export const subscribeToLiveVisitorCount = (listener: () => void) => {
   listeners.add(listener);
 
-  if (listeners.size === 1) {
+  if (!isWatchingPage) {
+    isWatchingPage = true;
     document.addEventListener("visibilitychange", syncPresence);
-    // An open WebSocket keeps a page out of the back/forward cache.
+    // An open WebSocket keeps a page out of the back/forward cache, which
+    // does not always hide the page before storing it.
     window.addEventListener("pagehide", leaveNow);
     window.addEventListener("pageshow", syncPresence);
   }
@@ -144,13 +175,6 @@ export const subscribeToLiveVisitorCount = (listener: () => void) => {
 
   return () => {
     listeners.delete(listener);
-
-    if (listeners.size === 0) {
-      document.removeEventListener("visibilitychange", syncPresence);
-      window.removeEventListener("pagehide", leaveNow);
-      window.removeEventListener("pageshow", syncPresence);
-    }
-
     syncPresence();
   };
 };

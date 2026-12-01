@@ -19,6 +19,8 @@
     "backfill:widths": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.ts payload run ./src/scripts/backfill-widths.ts",
     "copy:media-to-r2": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.ts payload run ./src/scripts/copy-media-to-r2.ts",
     "seed": "cross-env NODE_ENV=development PAYLOAD_CONFIG_PATH=src/payload.config.ts payload run ./src/scripts/seed.ts",
+    "worker:dev": "pnpm dlx wrangler@4.170.0 dev -c workers/live-visitors/wrangler.jsonc",
+    "worker:deploy": "pnpm dlx wrangler@4.170.0 deploy -c workers/live-visitors/wrangler.jsonc",
     "typecheck": "tsc --noEmit --incremental false && tsc -p workers/live-visitors",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -80,8 +82,7 @@
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
     "typescript": "5.9.3",
-    "vitest": "5.1.1",
-    "wrangler": "4.170.0"
+    "vitest": "5.1.1"
   },
   "packageManager": "pnpm@10.16.1",
   "type": "module"

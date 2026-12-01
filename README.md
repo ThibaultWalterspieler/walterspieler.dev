@@ -74,7 +74,7 @@ Edit `.env.local` and provide values for:
 - `NEXT_PUBLIC_BASE_URL`: Your site's base URL (e.g., http://localhost:2499)
 - `NEXT_PUBLIC_POSTHOG_KEY`: PostHog API key (for analytics)
 - `NEXT_PUBLIC_POSTHOG_HOST`: PostHog host URL
-- `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`: optional, for the live visitor count in the main menu. A PostHog personal API key with the `query:read` scope on this project only, and the project's numeric ID. Without them the menu shows no count. The query goes to the PostHog region of `NEXT_PUBLIC_POSTHOG_HOST`, which must then be a full URL (or unset, for the US cloud). Read at build time, so changing them needs a redeploy. Server only: never prefix them with `NEXT_PUBLIC_`
+- `NEXT_PUBLIC_LIVE_VISITORS_URL`: optional, the `wss://` address of the presence Worker, for the live visitor count in the main menu (see [Live visitor count](#live-visitor-count)). Without it the menu shows no count. Read at build time
 - `DATABASE_URI`: PostgreSQL database connection string
 - `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`: an R2 API token with Object Read & Write on the `walterspieler-media` bucket, for Media uploads (`docs/adr/0006`)
 - `RESEND_API_KEY`: Resend API key for email functionality
@@ -262,3 +262,21 @@ The application is configured for deployment on various platforms:
 ## License
 
 This project is licensed under the GNU General Public License. See the [LICENSE](./LICENSE.md) file for more details.
+
+## Live visitor count
+
+The main menu shows how many visitors have the site open right now. Each browser holds one WebSocket to a small Cloudflare Worker, `workers/live-visitors/`, whose Durable Object counts the connections of a site and pushes the number to all of them when it changes. It is deployed apart from the site:
+
+```bash
+pnpm worker:deploy
+```
+
+Wrangler asks you to log in to Cloudflare the first time. It prints the Worker's address; set `NEXT_PUBLIC_LIVE_VISITORS_URL` to it with `wss://` in place of `https://`, on Vercel and in `.env.local`, then redeploy the site.
+
+The Worker only accepts browsers of the origins listed under `ALLOWED_ORIGINS` in `workers/live-visitors/wrangler.jsonc`, and keeps one count per origin host, so previews never count towards production. To run it locally, allowing your dev server's origin:
+
+```bash
+pnpm worker:dev --port 8799 --var "ALLOWED_ORIGINS:http://localhost:2499"
+```
+
+with `NEXT_PUBLIC_LIVE_VISITORS_URL=ws://localhost:8799` in `.env.local`.

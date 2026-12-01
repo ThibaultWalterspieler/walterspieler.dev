@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { isAllowedOrigin, isConnectionLive, STALE_AFTER_MS } from "./presence";
+import {
+  addressKey,
+  isAllowedOrigin,
+  isConnectionLive,
+  STALE_AFTER_MS,
+} from "./presence";
 
 const NOW = 1_000_000;
 
@@ -69,8 +74,33 @@ describe("isAllowedOrigin", () => {
     ).toBe(false);
   });
 
-  it("keeps out a request with no origin, such as a script's", () => {
+  it("keeps out a request with no origin", () => {
     expect(isAllowedOrigin(null, allowed)).toBe(false);
     expect(isAllowedOrigin("null", allowed)).toBe(false);
+  });
+});
+
+describe("addressKey", () => {
+  it("caps an IPv4 visitor by its address", () => {
+    expect(addressKey("203.0.113.7")).toBe("203.0.113.7");
+  });
+
+  it("caps every address of one IPv6 network together", () => {
+    expect(addressKey("2001:db8:85a3:1::1")).toBe("2001:db8:85a3:1");
+    expect(addressKey("2001:db8:85a3:1:ffff:ffff:ffff:ffff")).toBe(
+      "2001:db8:85a3:1",
+    );
+    expect(addressKey("2001:0DB8:85A3:0001:0:0:0:2")).toBe("2001:db8:85a3:1");
+  });
+
+  it("keeps two IPv6 networks apart", () => {
+    expect(addressKey("2001:db8:85a3:2::1")).not.toBe(
+      addressKey("2001:db8:85a3:1::1"),
+    );
+  });
+
+  it("reads a shortened address", () => {
+    expect(addressKey("2001:db8::1")).toBe("2001:db8:0:0");
+    expect(addressKey("::1")).toBe("0:0:0:0");
   });
 });
