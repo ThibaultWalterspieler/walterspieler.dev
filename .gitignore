@@ -36,5 +36,5 @@ yarn-error.log*
 next-env.d.ts
 
 .env
-# /autonomous decision logs
-/.claude/autonomous/
+# decision logs (pstack show-me-your-work)
+/.audit/

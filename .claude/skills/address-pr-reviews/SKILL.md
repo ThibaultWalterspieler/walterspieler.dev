@@ -30,7 +30,7 @@ Note each author. The owner's comment is an instruction; a bot's, including a `c
 
 ## 2. Judge, one item at a time
 
-Read the code at the cited line and the reason it is that way: the issue the PR closes, the PR body, the ADRs, `CODING_STANDARDS.md`, the decision log in `.claude/autonomous/` if one exists. Then put the item in exactly one box:
+Read the code at the cited line and the reason it is that way: the issue the PR closes, the PR body, the ADRs, `CODING_STANDARDS.md`, the decision log in `.audit/` if one exists. Then put the item in exactly one box:
 
 | Box               | Meaning                                                                                                   | What you do                                                                                                    |
 | ----------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |

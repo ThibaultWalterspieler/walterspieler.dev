@@ -19,15 +19,20 @@ Most skills come from the [`mattpocock-skills`](https://github.com/mattpocock/sk
 
 Small change, one session: steps 1, 4, 5, 7.
 
+Type the review step in full, `/mattpocock-skills:code-review`: Claude Code also ships a built-in `/code-review`, which hunts bugs and does not review against `CODING_STANDARDS.md` and the spec.
+
 ## Hands off: one issue to a PR
 
-`/autonomous <issue>` _(you)_ runs steps 4 to 7 for a GitHub issue without asking anything: it designs, builds test-first, runs the review passes, proves the change in the running app, opens the PR, and babysits it until CI is green and every review comment is answered. It never merges. It keeps a decision log in `.claude/autonomous/` (not committed) and ends with a report: the decisions it took alone, the findings it rejected, the follow-ups.
+`/autonomous <issue>` _(you)_ runs steps 4 to 7 for a GitHub issue without asking anything: it designs, builds test-first, runs the review passes (the thermo-nuclear review included), proves the change in the running app, opens the PR, and babysits it until CI is green and every review comment is answered. It never merges. It keeps a decision log in `.audit/` (not committed) and ends with a report: the decisions it took alone, the findings it rejected, the follow-ups.
 
-It is as good as the issue: grill and spec first (steps 1 to 3) when the issue leaves real choices open. Start it in auto mode (or `claude --permission-mode bypassPermissions`), otherwise it stops on every permission prompt.
+It runs on [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan's poteto-mode), declared in `.claude/settings.json`. pstack skills only load from a slash command, so start a session with:
+
+1. `/pstack:setup-pstack`, once per machine: picks the models pstack's subagents use.
+2. `/pstack:poteto-mode`, then `/autonomous <issue>`, in auto mode (or `claude --permission-mode bypassPermissions`); otherwise it stops on every permission prompt.
+
+It is as good as the issue: grill and spec first (steps 1 to 3) when the issue leaves real choices open.
 
 `/address-pr-reviews` _(you)_ is its review-reply step on its own: run it after you have left comments on a PR.
-
-Type the review step in full, `/mattpocock-skills:code-review`: Claude Code also ships a built-in `/code-review`, which hunts bugs and does not review against `CODING_STANDARDS.md` and the spec.
 
 ## Side roads
 
@@ -62,4 +67,5 @@ Type the review step in full, `/mattpocock-skills:code-review`: Claude Code also
 
 - [Matt Pocock's skills](https://github.com/mattpocock/skills): the main flow, the glossary, the short `AGENTS.md`, standards read at review time.
 - [poteto's verification-skill example](https://github.com/poteto/verification-skill-example) (Lauren Tan): the shape of `verify-walterspieler-dev`, a launch-and-prove skill with a feature map.
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan): poteto-mode, its principles and playbooks, which `/autonomous` runs on.
 - [Cursor's thermos plugin](https://github.com/cursor/plugins/tree/main/thermos): the thermo-nuclear code quality review, vendored as is with its MIT licence.
