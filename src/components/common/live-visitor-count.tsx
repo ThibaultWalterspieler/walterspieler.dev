@@ -18,8 +18,8 @@ const LiveVisitorCount: FC = () => {
   );
 
   // The box keeps its size while the count is unknown, so the menu does not
-  // move when it arrives. No aria-live: a number that changes whenever someone arrives
-  // should not interrupt a screen reader.
+  // move when it arrives. No aria-live: a number that changes as visitors come
+  // and go should not interrupt a screen reader.
   return (
     <div className="text-muted flex h-10 items-center text-sm tabular-nums">
       {count !== null && (

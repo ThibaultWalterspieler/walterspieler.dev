@@ -39,14 +39,11 @@ const setCount = (next: number | null) => {
   listeners.forEach((listener) => listener());
 };
 
-// Keeps a socket to the presence Worker open, reconnecting when it drops,
-// until the returned function is called.
 const keepSocketOpen = (
   url: string,
   onCount: (count: number | null) => void,
 ) => {
   let socket: WebSocket | undefined;
-  // One wait at a time: the next ping, its pong, or the next attempt.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let failures = 0;
 
@@ -123,7 +120,8 @@ const join = (url: string) => {
 
   signal.addEventListener("abort", () => channel.close(), { once: true });
 
-  // Resolves when this tab leaves: the Web Lock is held for as long.
+  // The Web Lock is held until this promise settles, so it settles only when
+  // this tab leaves.
   const holdConnection = () =>
     new Promise<void>((resolve) => {
       if (signal.aborted) return resolve();

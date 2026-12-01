@@ -10,14 +10,14 @@ import {
 
 export type Env = {
   LIVE_VISITORS: DurableObjectNamespace<LiveVisitors>;
-  /** Comma-separated; the pattern syntax is `isAllowedOrigin`'s. */
   ALLOWED_ORIGINS: string;
 };
 
 // Bounds on how far one machine, or a script faking the site's origin, can
-// push the count: one browser holds one connection, so neither is a limit on
-// visitors. The first is generous because a mobile carrier or an office puts
-// many real visitors behind one address.
+// push the count, set above what real visitors reach: a browser holds one
+// connection however many tabs it has open. The per-address cap is generous
+// because a mobile carrier or an office puts many real visitors behind one
+// address.
 const MAX_CONNECTIONS_PER_ADDRESS = 20;
 const MAX_CONNECTIONS = 10_000;
 

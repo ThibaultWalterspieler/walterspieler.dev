@@ -22,8 +22,8 @@ const MainMenuContent: FC<{ me: Me; mainMenu: MainMenu }> = (props) => {
       <footer
         className={cn(
           "border-t-border flex justify-between gap-3 p-5 md:border-t",
-          // The count shares the row of "Other" at every width, so the footer
-          // keeps its height whether or not a count has arrived.
+          // The count shares the row of "Other" at every width: stacked beneath
+          // it, its box would make the footer taller even while no count shows.
           LIVE_VISITORS_URL ? "items-center" : "lg:flex-col xl:flex-row",
         )}
       >
