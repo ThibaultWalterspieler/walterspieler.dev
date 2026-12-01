@@ -11,3 +11,13 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# Security overrides for transitive deps whose parents pin a vulnerable range.
+# Drop each one once the parent ships a fixed range.
+overrides:
+  # @lexical/headless@0.50 (pinned by @payloadcms/richtext-lexical) asks for
+  # happy-dom ^20; lexical 0.53 moved to ^21.0.4 with the same API.
+  "@lexical/headless>happy-dom": ^21.0.4
+  # drizzle-kit lists @esbuild-kit/esm-loader but never imports it; this only
+  # replaces the unused esbuild 0.18 copy with the patched line.
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
