@@ -24,7 +24,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      # Bundles the presence Worker without deploying it; needs no Cloudflare account.
+      # Needs no Cloudflare account.
       - run: pnpm worker:deploy --dry-run
 
   terraform:

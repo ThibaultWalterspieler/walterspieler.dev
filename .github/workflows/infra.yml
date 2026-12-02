@@ -10,13 +10,8 @@ on:
     paths:
       - infra/**
       - .github/workflows/infra.yml
-  # By hand, on main: a plan to read, or an apply.
+  # By hand: a plan of the chosen branch, to read.
   workflow_dispatch:
-    inputs:
-      apply:
-        description: Apply instead of planning
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -29,6 +24,7 @@ env:
   TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   TF_VAR_zone_id: ${{ vars.CLOUDFLARE_ZONE_ID }}
   TF_IN_AUTOMATION: "true"
+  TERRAFORM_VERSION: 1.17.2
 
 defaults:
   run:
@@ -54,7 +50,7 @@ jobs:
 
   plan:
     needs: secrets
-    if: needs.secrets.outputs.present == 'true' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.apply))
+    if: needs.secrets.outputs.present == 'true' && github.event_name != 'push'
     runs-on: ubuntu-latest
     concurrency:
       group: infra-plan-${{ github.ref }}
@@ -63,7 +59,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
       - run: terraform init -input=false
       - name: Plan, shown in the job summary
@@ -77,7 +73,7 @@ jobs:
 
   apply:
     needs: secrets
-    if: needs.secrets.outputs.present == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply))
+    if: needs.secrets.outputs.present == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # The state has no lock of its own: this group is the lock. A running apply
     # finishes; a waiting one gives way to a newer commit, which holds its changes.
@@ -88,7 +84,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
       - run: terraform init -input=false
       - run: terraform apply -input=false -auto-approve

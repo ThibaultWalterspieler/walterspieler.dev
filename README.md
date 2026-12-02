@@ -270,20 +270,20 @@ The application is configured for deployment on various platforms:
 | Cloudflare zone    | The cache rule and the response header rule for Media, Smart Tiered Cache                     | Terraform, `infra/media.tf`                                                                   |
 | Cloudflare zone    | DNS records                                                                                   | Cloudflare dashboard                                                                          |
 | Cloudflare Workers | The presence Worker and its domain `live.walterspieler.dev`                                   | Wrangler, `workers/live-visitors/wrangler.jsonc`                                              |
-| PostHog            | Analytics, and the saved query behind a post's Views (`docs/adr/0008`)                        | PostHog                                                                                       |
+| PostHog            | Analytics, and the saved query behind a post's Views (`docs/adr/0008`)                        | PostHog dashboard                                                                             |
 | Resend             | Outgoing email                                                                                | Resend dashboard                                                                              |
 
 ### Terraform
 
-`infra/` describes the Cloudflare side of Media. CI checks its format and validity on every pull request. A pull request that changes `infra/` gets a `terraform plan` in the summary of its **Infra** run; read it before merging, because the merge applies it. To see a plan of `main` at any time, run the **Infra** workflow by hand; tick "Apply instead of planning" to apply.
+`infra/` describes the Cloudflare side of Media. CI checks its format and validity on every pull request. A pull request that changes `infra/` gets a `terraform plan` in the summary of its **Infra** run; read it before merging, because the merge applies it. To read a plan without a pull request, run the **Infra** workflow by hand: it plans the branch you pick and applies nothing.
 
-The two zone rulesets are Terraform's whole: a rule added to those phases in the dashboard is removed by the next apply. The bucket's domain is not in Terraform, since the provider cannot import an existing one.
+The two zone rulesets are Terraform's whole: a rule added to those phases in the dashboard is removed by the next apply. Three settings of the bucket stay in the dashboard: its domain `media.walterspieler.dev` and its `r2.dev` address (off), which the provider cannot import, and R2's default lifecycle rule.
 
 The state is in the R2 bucket `walterspieler-tfstate`. Nothing locks it: only CI applies, one run at a time.
 
 ### What CI needs
 
-Without these, the jobs that need them are skipped with a notice and everything else stays green. Under the repository's Settings, Secrets and variables, Actions:
+Without these, the jobs that need them are skipped with a notice and everything else stays green. After adding them, run the **Infra** workflow by hand and read its plan before any change to `infra/` reaches `main`: the first apply must only import, with nothing to add, change or destroy. Under the repository's Settings, Secrets and variables, Actions:
 
 | Name                                                                 | Kind     | Value                                                                                                                                                                      |
 | -------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -32,7 +32,8 @@ jobs:
     needs: secrets
     if: needs.secrets.outputs.present == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # One deploy at a time, and a running one finishes: each deploys its own commit.
+    # One deploy at a time. A running one finishes; a waiting one gives way to a
+    # newer commit, which holds its changes.
     concurrency:
       group: deploy-worker
       cancel-in-progress: false

@@ -6,7 +6,7 @@ data "cloudflare_rulesets" "zone" {
 }
 
 locals {
-  # The id of the zone's own ruleset for each phase.
+  # Cloudflare's managed rulesets are listed too; only the zone's own are ours.
   zone_ruleset_ids = {
     for ruleset in data.cloudflare_rulesets.zone.rulesets :
     ruleset.phase => ruleset.id if ruleset.kind == "zone"

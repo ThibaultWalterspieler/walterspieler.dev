@@ -20,6 +20,9 @@ resource "cloudflare_r2_bucket" "media" {
 
 # A zone has one ruleset per phase, so each of these two owns its whole phase:
 # a rule added in the dashboard is removed by the next apply.
+#
+# Changing a ruleset's name, kind or phase replaces it, and Media would go
+# uncached in between: prevent_destroy turns that plan into an error.
 resource "cloudflare_ruleset" "cache_settings" {
   zone_id = var.zone_id
   name    = "default"
@@ -46,6 +49,10 @@ resource "cloudflare_ruleset" "cache_settings" {
       }
     },
   ]
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_ruleset" "response_headers" {
@@ -69,9 +76,12 @@ resource "cloudflare_ruleset" "response_headers" {
       }
     },
   ]
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
-# Smart Tiered Cache: a data centre asks another one for a file before R2.
 resource "cloudflare_tiered_cache" "smart" {
   zone_id = var.zone_id
   value   = "on"
