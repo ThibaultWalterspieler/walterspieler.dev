@@ -6,6 +6,8 @@ The stored widths (docs/adr/0005) took the resize out of the first visit, but no
 
 This supersedes docs/adr/0004 for where files live; its reasoning for serving them straight from storage, not through Payload's file route, still holds.
 
+The bucket, the two rules and Smart Tiered Cache are declared in `infra/media.tf`, which is their source of truth: change them there, not in the dashboard. The bucket's domain is still set in the dashboard, since Terraform's Cloudflare provider cannot import an existing one.
+
 ## Considered Options
 
 - **Stay on UploadThing, behind Cloudflare.** A rewrite such as `/media/:key` to UploadThing, with a cache rule, gives the same cached times. A cold load still waits on UploadThing's slow first byte, and the files stay outside the account the site is moving to.

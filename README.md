@@ -260,9 +260,42 @@ The application is configured for deployment on various platforms:
 2. Build the application with `pnpm build`
 3. Start the application in production mode with `pnpm start`
 
+## Infrastructure
+
+| Service            | Holds                                                                                         | Configured in                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Vercel             | The site: builds, previews, environment variables, the `walterspieler.dev` domain             | Vercel dashboard, `vercel.json`                                                               |
+| Neon               | The Postgres database: branch `main` for production, `preview` for previews (`docs/adr/0007`) | Neon console                                                                                  |
+| Cloudflare R2      | The Media bucket `walterspieler-media` (`docs/adr/0006`)                                      | Terraform, `infra/media.tf`; its domain `media.walterspieler.dev` in the Cloudflare dashboard |
+| Cloudflare zone    | The cache rule and the response header rule for Media, Smart Tiered Cache                     | Terraform, `infra/media.tf`                                                                   |
+| Cloudflare zone    | DNS records                                                                                   | Cloudflare dashboard                                                                          |
+| Cloudflare Workers | The presence Worker and its domain `live.walterspieler.dev`                                   | Wrangler, `workers/live-visitors/wrangler.jsonc`                                              |
+| PostHog            | Analytics, and the saved query behind a post's Views (`docs/adr/0008`)                        | PostHog                                                                                       |
+| Resend             | Outgoing email                                                                                | Resend dashboard                                                                              |
+
+### Terraform
+
+`infra/` describes the Cloudflare side of Media. CI checks its format and validity on every pull request. A pull request that changes `infra/` gets a `terraform plan` in the summary of its **Infra** run; read it before merging, because the merge applies it. To see a plan of `main` at any time, run the **Infra** workflow by hand; tick "Apply instead of planning" to apply.
+
+The two zone rulesets are Terraform's whole: a rule added to those phases in the dashboard is removed by the next apply. The bucket's domain is not in Terraform, since the provider cannot import an existing one.
+
+The state is in the R2 bucket `walterspieler-tfstate`. Nothing locks it: only CI applies, one run at a time.
+
+### What CI needs
+
+Without these, the jobs that need them are skipped with a notice and everything else stays green. Under the repository's Settings, Secrets and variables, Actions:
+
+| Name                                                                 | Kind     | Value                                                                                                                                                                      |
+| -------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_ACCOUNT_ID`                                              | Variable | The Cloudflare account id                                                                                                                                                  |
+| `CLOUDFLARE_ZONE_ID`                                                 | Variable | The id of the zone `walterspieler.dev`                                                                                                                                     |
+| `CLOUDFLARE_WORKERS_API_TOKEN`                                       | Secret   | An API token from the "Edit Cloudflare Workers" template, limited to this account and this zone. Deploys the Worker                                                        |
+| `CLOUDFLARE_TERRAFORM_API_TOKEN`                                     | Secret   | An API token with, on the account, Workers R2 Storage: Edit, and on the zone, Cache Rules: Edit, Transform Rules: Edit and Zone Settings: Edit. Plans and applies `infra/` |
+| `TERRAFORM_STATE_ACCESS_KEY_ID`, `TERRAFORM_STATE_SECRET_ACCESS_KEY` | Secrets  | An R2 API token with Object Read & Write on `walterspieler-tfstate` only                                                                                                   |
+
 ## Live visitor count
 
-The main menu shows how many visitors have the site open right now. Each browser holds one WebSocket to a small Cloudflare Worker, `workers/live-visitors/`, whose Durable Object counts the connections of a site and pushes the number to all of them when it changes. It is deployed apart from the site:
+The main menu shows how many visitors have the site open right now. Each browser holds one WebSocket to a small Cloudflare Worker, `workers/live-visitors/`, whose Durable Object counts the connections of a site and pushes the number to all of them when it changes. It is deployed apart from the site: CI bundles it on every pull request, and deploys it when a change under `workers/` reaches `main` (the **Deploy Worker** workflow, which can also be run by hand). To deploy from your machine instead:
 
 ```bash
 pnpm worker:deploy
