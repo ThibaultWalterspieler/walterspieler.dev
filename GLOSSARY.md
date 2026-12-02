@@ -106,6 +106,10 @@ _Avoid_: submenu, drawer, post list
 The dropdown at the bottom of the main menu, holding the legal notice and open source links.
 _Avoid_: footer links, more menu
 
+**Live visitor count**:
+The number of visitors with the site open in a visible tab right now, shown at the foot of the main menu. A browser counts once, however many tabs it has open. An arrival shows at once; a departure about ten seconds later, so a reload does not make the number dip. A visitor alone reads "Just you", never 0.
+_Avoid_: active users, online users, people online
+
 **99Stud**:
 The collective of freelance developers and artists Thibault belongs to, with its own page and menu type. Formerly WeAreStudio99, a name some URLs and emails still carry.
 _Avoid_: the studio, the team

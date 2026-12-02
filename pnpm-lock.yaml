@@ -17,7 +17,7 @@ importers:
         version: 3.1175.0
       '@payloadcms/db-postgres':
         specifier: 3.94.1
-        version: 3.94.1(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))
+        version: 3.94.1(@cloudflare/workers-types@5.20261129.1)(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))
       '@payloadcms/email-resend':
         specifier: 3.94.1
         version: 3.94.1(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))
@@ -142,6 +142,9 @@ importers:
         specifier: 1.4.0
         version: 1.4.0
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: 5.20261129.1
+        version: 5.20261129.1
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
@@ -387,6 +390,9 @@ packages:
 
   '@borewit/text-codec@0.1.1':
     resolution: {integrity: sha512-5L/uBxmjaCIX5h8Z+uu+kA9BQLkc/Wl06UGR5ajNRxu+/XjonB5i8JpgFMrPj3LXTCPA0pv8yxUvbUi+QthGGA==}
+
+  '@cloudflare/workers-types@5.20261129.1':
+    resolution: {integrity: sha512-jBsVCaw85CI+Unqy3XTwWu/jdKeZaHX92plaSJ8Gh5qvNguOwyNqWYlwiJDDYjNEMv5hU2BCW0HuMKB6yisPgg==}
 
   '@date-fns/tz@1.2.0':
     resolution: {integrity: sha512-LBrd7MiJZ9McsOgxqWX7AaxrDjcFVjWH/tIKJd7pnR7McaslGYOP1QmmiBXdJH/H/yLCT+rcQ7FaPBUxRGUtrg==}
@@ -5518,6 +5524,8 @@ snapshots:
 
   '@borewit/text-codec@0.1.1': {}
 
+  '@cloudflare/workers-types@5.20261129.1': {}
+
   '@date-fns/tz@1.2.0': {}
 
   '@dnd-kit/accessibility@3.1.1(react@19.3.1)':
@@ -6402,13 +6410,13 @@ snapshots:
 
   '@oxc-project/types@0.156.0': {}
 
-  '@payloadcms/db-postgres@3.94.1(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))':
+  '@payloadcms/db-postgres@3.94.1(@cloudflare/workers-types@5.20261129.1)(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))':
     dependencies:
-      '@payloadcms/drizzle': 3.94.1(@types/pg@8.20.0)(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))(pg@8.20.0)
+      '@payloadcms/drizzle': 3.94.1(@cloudflare/workers-types@5.20261129.1)(@types/pg@8.20.0)(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))(pg@8.20.0)
       '@types/pg': 8.20.0
       console-table-printer: 2.12.1
       drizzle-kit: 0.31.7
-      drizzle-orm: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@5.20261129.1)(@types/pg@8.20.0)(pg@8.20.0)
       payload: 3.94.1(graphql@16.11.0)(typescript@5.9.3)
       pg: 8.20.0
       prompts: 2.4.2
@@ -6445,11 +6453,11 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/drizzle@3.94.1(@types/pg@8.20.0)(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))(pg@8.20.0)':
+  '@payloadcms/drizzle@3.94.1(@cloudflare/workers-types@5.20261129.1)(@types/pg@8.20.0)(payload@3.94.1(graphql@16.11.0)(typescript@5.9.3))(pg@8.20.0)':
     dependencies:
       console-table-printer: 2.12.1
       dequal: 2.0.3
-      drizzle-orm: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
+      drizzle-orm: 0.45.2(@cloudflare/workers-types@5.20261129.1)(@types/pg@8.20.0)(pg@8.20.0)
       payload: 3.94.1(graphql@16.11.0)(typescript@5.9.3)
       prompts: 2.4.2
       to-snake-case: 1.0.0
@@ -8003,8 +8011,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.45.2(@types/pg@8.20.0)(pg@8.20.0):
+  drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261129.1)(@types/pg@8.20.0)(pg@8.20.0):
     optionalDependencies:
+      '@cloudflare/workers-types': 5.20261129.1
       '@types/pg': 8.20.0
       pg: 8.20.0
 

@@ -8,6 +8,7 @@ One section per feature area. Each answers the same four questions: what exists,
 
 - The main menu, left: the site owner's name and role (from the **Me** global), then one card per **menu item** of the **Main menu** global, each with the icon of its type (home, blog, experiences, contact, 99Stud; the lab and other types have no icon).
 - The "Other" button at the bottom: a dropdown with "Thibault Walterspieler - <year>", "Legal Notice" and "Open source".
+- Beside "Other", the **live visitor count**: a dot and "Just you" or "N visitors", the browsers with the site open in a visible tab right now. Each browser holds one WebSocket to the presence Worker (`workers/live-visitors/`), which pushes the count when it changes; tabs of one browser share the connection. Only rendered when `NEXT_PUBLIC_LIVE_VISITORS_URL` is set at build time. When the Worker can't be reached, its box stays, empty, in the row of "Other".
 - On blog and experience routes, the **inner menu**: a second column listing the section's posts.
 - From `lg` up, both menus are pinned to the viewport (`position: fixed`): they stay put while the page scrolls, including the overscroll bounce at the top and bottom on macOS and iOS.
 - Below `lg`, both menus collapse: one button (top right, `aria-label` "Open menu" / "Close menu") opens and closes the main menu as an overlay; a back arrow (top left) reopens the inner menu. Picking a post slides the inner menu away.
@@ -20,6 +21,7 @@ One section per feature area. Each answers the same four questions: what exists,
 - Click each menu card; the card of the current section turns active (`/blog/<slug>` keeps "Blog" active).
 - Open "Other", follow both links.
 - Resize to the mobile preset, open and close the overlay menu.
+- Live visitor count: run the Worker (`pnpm worker:dev --port 8799 --var "ALLOWED_ORIGINS:http://localhost:2499"`), set `NEXT_PUBLIC_LIVE_VISITORS_URL=ws://localhost:8799`, restart: "Just you". Open the site in a second tab: still "Just you". Connect from outside the browser (a WebSocket client sending `Origin: http://localhost:2499`): "2 visitors" at once in both tabs; close it: back to "Just you" about ten seconds later. Stop the Worker: the slot empties; start it: the count returns without a reload. Unset the variable and restart: no slot, no WebSocket.
 - Edit the Main menu global in the admin (reorder, add an external item), reload: the cards follow; an external item opens in a new tab.
 
 **Gotchas**
@@ -29,6 +31,8 @@ One section per feature area. Each answers the same four questions: what exists,
 - On a fresh load the inner menu and the article stream in after the main menu (about 400ms later on Vercel). Wait for them before a screenshot, or the inner menu looks empty.
 - Scripts can't trigger the overscroll bounce. To check the menus stay put, read the computed `position` (`fixed`) of the main menu's `.scrollable-area` and of the inner menu's wrapper (the parent of its `.scrollable-area`), plus each menu's `getBoundingClientRect().top` (`0`) at both scroll ends. A seeded post fits a 900px viewport, so shrink the viewport height to make it scroll.
 - On mobile, the main menu's overlay is always in the DOM, `invisible` while closed: read its `data-open`, not whether it exists. Its links are in the DOM twice (column and overlay).
+- The live visitor count tells an arrival at once but waits about ten seconds before telling a departure, and a hidden tab leaves immediately. A count that "lags" after closing a tab is that wait, not a bug.
+- The live visitor count is in the DOM twice, like the links (column and overlay), and in every tab, but one browser holds one WebSocket: `navigator.locks.query()` shows one `live-visitor-count` lock held, the other tabs pending.
 - When the browser pane is hidden, the page gets no frames: transitions freeze at their start values and view transitions are skipped. Finish them with `document.getAnimations().forEach(a => a.finish())` (skip infinite ones) before reading end states, or show the pane. To watch animations frame by frame, or emulate reduced motion (`Emulation.setEmulatedMedia`), drive a headless Chrome over the DevTools protocol instead: it renders frames while hidden.
 - A route transition that ends within a frame or two was skipped by the browser: an element it captured stopped rendering mid-transition (for example a class switching it to `display: none`).
 
