@@ -42,3 +42,9 @@ next-env.d.ts
 # wrangler (workers/)
 .wrangler/
 .dev.vars
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

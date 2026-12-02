@@ -24,3 +24,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Needs no Cloudflare account.
+      - run: pnpm worker:deploy --dry-run
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive -diff
+      # Without the backend: checking the configuration needs no state and no credentials.
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
